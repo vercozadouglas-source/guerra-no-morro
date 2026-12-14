@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -30,3 +33,11 @@ jobs:
         with:
           name: GuerraNoMorro-APK
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Publicar o APK em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk GuerraNoMorro.apk
+          gh release delete apk-atual --yes --cleanup-tag || true
+          gh release create apk-atual GuerraNoMorro.apk --title "GuerraNoMorro (APK)" --notes "APK gerado automaticamente do commit ${GITHUB_SHA::7}"
