@@ -1,6 +1,17 @@
 GUERRA NO MORRO — versão 8.0 — como gerar o APK
 ======================================================
 
+NOVIDADES DA VERSÃO 8.0
+  - Mira vertical: arraste o dedo/mouse para cima e para baixo (opção em Opções > Controles).
+    Tiro na cabeça agora depende da altura da mira. Teclas I/K também olham para cima/baixo.
+  - Dificuldade EXTREMO (Opções > Jogo).
+  - Escadas nos prédios: ande até a escada olhando para o prédio para subir na laje.
+  - Novo modo CAÇA-BANDEIRA: cada equipe tem uma bandeira escondida numa casa; ache a dos
+    outros (esquenta/esfria), roube e leve até a sua. Vence quem fizer 3 capturas.
+  - Botão 👥 Meu time: nome do jogador, nome e cor da equipe, roupa (cores, tipo, cabeça, número).
+  - Botão 🌐: idiomas Português, English e Français (menus, HUD e mensagens principais).
+  - Ainda NÃO tem jogo online (precisa de servidor).
+
 O jogo inteiro está em app/src/main/assets/index.html.
 Este projeto é um app Android simples que abre esse arquivo em tela
 cheia, deitado, com vibração, voz do rádio (fala do próprio Android)

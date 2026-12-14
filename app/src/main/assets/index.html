@@ -53,6 +53,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 .o input[type=checkbox]{width:22px;height:22px;accent-color:#ffb703;flex:0 0 auto}.o input[type=range]{accent-color:#ffb703;width:40%;min-width:60px}
 .o select{font:inherit;font-size:clamp(11px,3.4vh,13px);border-radius:6px;padding:2px 3px;max-width:52%}
 .mis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mi{background:rgba(0,0,0,.28);border-radius:10px;padding:max(5px,1.5vh) 10px;font-size:clamp(11.5px,3.6vh,14px);display:flex;flex-direction:column;gap:5px}.mi .bar{height:7px;background:#3a2a20;border-radius:4px;overflow:hidden}.mi .bar i{display:block;height:100%;background:#4cc9f0}.mi.ok{outline:2px solid #4cc9f0}.mi small{opacity:.75}
+.tm{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;font-size:clamp(11.5px,3.6vh,15px)}.tcol{flex:1 1 230px}.tm .f{margin:6px 0}.tm .f>b{display:block;margin-bottom:3px;color:#ffb703}.tm .f select+b,.tm .f b+select,.tm .f input[type=text]+b{display:inline}.tm input[type=text]{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;padding:5px 8px;font:inherit;max-width:100%}.tm select{background:#1c1612;color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:8px;padding:4px;font:inherit}.sw{width:30px;height:30px;border-radius:8px;border:3px solid rgba(255,255,255,.25);margin:2px;padding:0;color:#fff;font-weight:bold}.sw.on{border-color:#fff;transform:scale(1.14)}.tm .lg{width:auto!important;height:auto!important;min-width:0;margin:2px;padding:5px 10px;font-size:1em;display:inline-block;white-space:nowrap}.lg.on{outline:2px solid #ffb703}.tpv{flex:0 0 auto}.pvc2{height:clamp(90px,34vh,170px);image-rendering:pixelated}
 .hp{display:flex;gap:14px;align-items:center;min-height:clamp(110px,46vh,230px)}.hp .hic{font-size:clamp(34px,15vh,64px);flex:0 0 auto}.hp p{margin:4px 0;font-size:clamp(11.5px,3.8vh,15px);line-height:1.4}
 .stabs{display:flex;gap:6px;margin-bottom:max(4px,1.2vh)}.stabs button{flex:1;border:2px solid transparent;background:rgba(0,0,0,.3);color:#f3e6cf;border-radius:10px;padding:max(3px,1vh) 8px;font:inherit;font-weight:800;font-size:clamp(11px,3.6vh,14px);cursor:pointer}.stabs button.on{border-color:#ffb703;background:rgba(255,183,3,.18)}
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:max(4px,1.2vh) 8px}.sc{background:rgba(0,0,0,.3);border-radius:10px;padding:max(3px,1vh) 6px;display:flex;flex-direction:column;align-items:center;gap:max(2px,.6vh);border:2px solid transparent;min-width:0}
@@ -111,7 +112,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <div id="menu" class="ov" style="display:none">
  <div class="mw">
   <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>8.0</em></div><div id="prof" class="prof"></div>
-   <button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
+   <button class="ib" id="bTeam" aria-label="Meu time">👥</button><button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
   <div class="row" id="modes"></div>
   <div class="row sm" id="sub"></div>
   <div class="teams" id="teams"></div>
@@ -159,6 +160,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
  <div id="pMis" class="mis"></div>
  <div id="pShop"></div>
  <div id="pCar"></div>
+ <div id="pTeam"></div>
  <div id="pHelp"></div>
 </div></div>
 <div id="board" class="ov"><div class="bw" id="bw"></div></div>
@@ -192,7 +194,236 @@ $('err').addEventListener('click',()=>{$('err').style.display='none';});
 // ---------- configurações salvas ----------
 const CFG={auto:true,sens:1,q:'auto',som:true,tod:'auto',mode:'morro',cls:'assalto',dif:'normal',btn:'m',lfire:false,map:'classico',mus:0.6,camo:'padrao',cross:0,voz:true,vib:true,hudA:1,btnA:1,brN:60,lay:{},outfit:'padrao',lastTeam:1};
 try{const s=JSON.parse(localStorage.getItem('gnm_cfg')||'null');if(s&&typeof s==='object')Object.assign(CFG,s);}catch(e){}
+CFG.my=Object.assign({shirt:'#d62828',pants:'#1e1e22',trim:'#f1f1f1',type:'camisa',head:'bandana',num:'10'},CFG.my||{});
 function saveCfg(){try{localStorage.setItem('gnm_cfg',JSON.stringify(CFG));}catch(e){}}
+// ================= IDIOMAS (PT / EN / FR) =================
+let LANG='pt';
+const LANGS={pt:['🇧🇷','Português'],en:['🇺🇸','English'],fr:['🇫🇷','Français']};
+const I18N_SRC=`
+Aleatório|Random|Aléatoire
+Alto|High|Élevé
+Automático|Automatic|Automatique
+Carregando o morro…|Loading the hill…|Chargement de la colline…
+Controles|Controls|Commandes
+Difícil|Hard|Difficile
+ENTRAR|PLAY|JOUER
+Entardecer|Sunset|Crépuscule
+Fácil|Easy|Facile
+Gire o celular para jogar deitado|Rotate your phone to play in landscape|Tournez votre téléphone en mode paysage
+Grandes|Large|Grands
+Imagem|Image|Image
+Jogo|Game|Jeu
+Leve|Light|Léger
+Manhã|Morning|Matin
+Médio|Medium|Moyen
+Médios|Medium|Moyens
+Noite|Night|Nuit
+Normal|Normal|Normal
+Pequenos|Small|Petits
+Som|Sound|Son
+Só Um Fica · todo mundo contra todo mundo|Last One Standing · free for all|Dernier debout · chacun pour soi
+Visual|Visual|Visuel
+tiroteio em primeira pessoa · versão final 8.0|first-person shooter · version 8.0|jeu de tir à la première personne · version 8.0
+todos os modos|all modes|tous les modes
+Mira para cima e para baixo|Aim up and down|Viser vers le haut et le bas
+Padrão|Default|Par défaut
+Recomeçar|Restart|Recommencer
+Pausado|Paused|En pause
+Continuar|Resume|Reprendre
+Extremo|Extreme|Extrême
+Opções|Options|Options
+PARTIDA SIMPLES|QUICK MATCH|PARTIE RAPIDE
+Só Um Fica|Last One Standing|Dernier debout
+Arraste os botões para onde seu dedo prefere|Drag the buttons wherever your thumb prefers|Faites glisser les boutons où vous voulez
+Mudar botões de lugar|Move buttons|Déplacer les boutons
+Salvar|Save|Enregistrer
+Cor da mira|Crosshair color|Couleur du viseur
+Horário|Time of day|Heure
+Fazer o tutorial|Take the tutorial|Faire le tutoriel
+Camuflagem|Camo|Camouflage
+Tiro automático|Auto-fire|Tir automatique
+Música|Music|Musique
+Menu|Menu|Menu
+Sensibilidade|Sensitivity|Sensibilité
+Tiro na esquerda|Left-side fire|Tir à gauche
+Roupa|Outfit|Tenue
+Dificuldade|Difficulty|Difficulté
+Vibração|Vibration|Vibration
+Inverter mira vertical|Invert vertical aim|Inverser la visée verticale
+HUD|HUD|ATH
+Voz no rádio|Radio voice|Voix radio
+Botões|Buttons|Boutons
+Tamanho dos botões|Button size|Taille des boutons
+Gráfico|Graphics|Graphismes
+toque para ligar o som|tap to turn sound on|touchez pour activer le son
+Carreira|Career|Carrière
+Como jogar|How to play|Comment jouer
+Fechar|Close|Fermer
+Loja|Shop|Boutique
+Missões|Missions|Missions
+Nome do jogador|Player name|Nom du joueur
+Nome da equipe|Team name|Nom de l'équipe
+Cor da equipe|Team color|Couleur de l'équipe
+Tom de pele|Skin tone|Teint
+Usar roupa personalizada|Use custom outfit|Utiliser la tenue personnalisée
+Cor da camisa|Shirt color|Couleur du maillot
+Cor da calça|Pants color|Couleur du pantalon
+Cor do detalhe|Trim color|Couleur des détails
+Tipo de roupa|Outfit type|Type de tenue
+Cabeça|Head|Tête
+Número|Number|Numéro
+Camiseta e calça|T-shirt and pants|T-shirt et pantalon
+Camiseta e bermuda|T-shirt and shorts|T-shirt et short
+Colete tático|Tactical vest|Gilet tactique
+Bandana|Bandana|Bandana
+Boné|Cap|Casquette
+Capacete|Helmet|Casque
+Balaclava|Balaclava|Cagoule
+Máscara|Mask|Masque
+Personalizada|Custom|Personnalisée
+Do grupo|Team default|De l'équipe
+Você|You|Vous
+Meu time|My team|Mon équipe
+Idioma|Language|Langue
+todos x todos|everyone vs everyone|chacun pour soi
+bandeiras · 24|flags · 24|drapeaux · 24
+a coroa muda|the crown moves|la couronne bouge
+esconda · roube|hide · steal|cache · vole
+3x3 · 3 vidas|3v3 · 3 lives|3c3 · 3 vies
+ondas · chefão|waves · boss|vagues · boss
+estande de tiro|shooting range|stand de tir
+Morro|Hill|Colline
+Rei do Morro|King of the Hill|Roi de la colline
+Caça-Bandeira|Capture the Flag|Chasse au drapeau
+Forças Esp.|Special Ops|Forces spé.
+Horda|Horde|Horde
+Treino|Training|Entraînement
+protegido|protected|protégé
+ATIRAR|FIRE|TIRER
+MIRAR|AIM|VISER
+FUNÇÃO|ABILITY|CAPACITÉ
+GRANADA|GRENADE|GRENADE
+AGACHAR|CROUCH|S'ACCROUPIR
+andar|move|bouger
+andar (fixo)|move (fixed)|bouger (fixe)
+CORRENDO|RUNNING|COURSE
+DERRUBADO|DOWN|À TERRE
+DERRUBADO!|DOWN!|À TERRE !
+DERRUBADO — rasteje até um colega|DOWN — crawl to a teammate|À TERRE — rampez vers un coéquipier
+REPLAY|REPLAY|REPLAY
+VAI!|GO!|ALLEZ !
+De volta!|Back in!|De retour !
+BANDEIRA TOMADA!|FLAG CAPTURED!|DRAPEAU PRIS !
+CAPTUROU!|CAPTURED!|CAPTURÉ !
+CAPTURA!|CAPTURE!|CAPTURE !
+BANDEIRA DE VOLTA|FLAG RETURNED|DRAPEAU RENDU
+DEFESA DA BANDEIRA|FLAG DEFENSE|DÉFENSE DU DRAPEAU
+VOCÊ PEGOU A BANDEIRA!|YOU GRABBED THE FLAG!|VOUS AVEZ LE DRAPEAU !
+ROUBARAM SUA BANDEIRA!|YOUR FLAG WAS STOLEN!|VOTRE DRAPEAU A ÉTÉ VOLÉ !
+ACHARAM A BANDEIRA!|FLAG FOUND!|DRAPEAU TROUVÉ !
+Sua bandeira caiu! Volte com ela!|Your flag dropped! Take it back!|Votre drapeau est tombé ! Reprenez-le !
+Sua bandeira caiu: volte com ela!|Your flag dropped: take it back!|Votre drapeau est tombé : reprenez-le !
+Sua bandeira voltou para casa|Your flag returned home|Votre drapeau est revenu
+No telhado! Desça pela mesma escada|On the roof! Climb down the same ladder|Sur le toit ! Redescendez par la même échelle
+Pegue e leve para a sua base|Grab it and take it to your base|Prenez-le et ramenez-le à votre base
+Leve até a sua bandeira escondida|Take it to your hidden flag|Ramenez-le à votre drapeau caché
+Leve a bandeira até a SUA base escondida|Take the flag to YOUR hidden base|Ramenez le drapeau à VOTRE base cachée
+ROUBARAM sua bandeira: mate o ladrão!|YOUR flag was stolen: kill the thief!|Votre drapeau est volé : tuez le voleur !
+Bandeira caída: pegue!|Dropped flag: grab it!|Drapeau au sol : prenez-le !
+Mate quem está com a bandeira|Kill the flag carrier|Tuez le porteur du drapeau
+Bandeira achada: vá pegar!|Flag found: go get it!|Drapeau trouvé : allez le prendre !
+Procure nas casas:|Search the houses:|Cherchez dans les maisons :
+Gelado|Freezing|Glacial
+Frio|Cold|Froid
+Morno|Warm|Tiède
+Quente|Hot|Chaud
+QUENTÍSSIMO|BURNING HOT|BRÛLANT
+A ZONA ESTÁ FECHANDO!|THE ZONE IS CLOSING!|LA ZONE SE RÉDUIT !
+A zona de gás está fechando|The gas zone is closing|La zone de gaz se réduit
+ATORDOANTE!|STUN GRENADE!|FLASHBANG !
+CORRE-CORRE!|SPRINT!|SPRINT !
+DRONE NO AR!|DRONE UP!|DRONE EN VOL !
+ESCUDO!|SHIELD!|BOUCLIER !
+FUMAÇA!|SMOKE!|FUMÉE !
+FÚRIA!|FURY!|FUREUR !
+REFORÇO!|REINFORCEMENTS!|RENFORTS !
+MORTEIRO!|MORTAR!|MORTIER !
+HELICÓPTERO DE APOIO!|SUPPORT HELICOPTER!|HÉLICOPTÈRE D'APPUI !
+ENTREGA DE ARMAS!|WEAPON DROP!|LARGAGE D'ARMES !
+Sem granadas|No grenades|Plus de grenades
+SUA EQUIPE CAIU|YOUR TEAM FELL|VOTRE ÉQUIPE EST TOMBÉE
+SUA EQUIPE FOI ELIMINADA|YOUR TEAM WAS ELIMINATED|VOTRE ÉQUIPE EST ÉLIMINÉE
+FIM DE PARTIDA|MATCH OVER|FIN DE PARTIE
+VITÓRIA!|VICTORY!|VICTOIRE !
+FIM DA HORDA|END OF THE HORDE|FIN DE LA HORDE
+ONDA VENCIDA!|WAVE CLEARED!|VAGUE TERMINÉE !
+CHEFÃO|BOSS|BOSS
+Você foi levantado!|You were revived!|Vous êtes relevé !
+sendo levantado…|being revived…|relevé…
+VOLTE PARA A ZONA!|GET BACK IN THE ZONE!|RETOURNEZ DANS LA ZONE !
+o gás pegou você — fique dentro da zona|the gas hit you — stay inside the zone|le gaz vous touche — restez dans la zone
+Invasores na bandeira!|Invaders at the flag!|Envahisseurs au drapeau !
+LENDA DO MORRO!|HILL LEGEND!|LÉGENDE DE LA COLLINE !
+PERDEMOS A BANDEIRA|WE LOST THE FLAG|DRAPEAU PERDU
+A COROA MUDOU|THE CROWN MOVED|LA COURONNE A CHANGÉ
+CAVEIRÃO DESTRUÍDO!|ARMORED TRUCK DESTROYED!|BLINDÉ DÉTRUIT !
+Nenhum bueiro longe daqui|No manhole far from here|Aucune bouche d'égout éloignée
+DESCEU PELO BUEIRO!|WENT DOWN THE MANHOLE!|DESCENDU PAR L'ÉGOUT !
+Escada: olhe para o prédio e ande para a frente para subir|Ladder: face the building and walk forward to climb|Échelle : face au bâtiment, avancez pour monter
+Escada: olhe para a borda e ande para a frente para descer|Ladder: face the edge and walk forward to climb down|Échelle : face au bord, avancez pour descendre
+`;
+const I18N={en:{},fr:{}};
+for(const ln of I18N_SRC.split('\n')){const p=ln.split('|');if(p.length===3){I18N.en[p[0]]=p[1];I18N.fr[p[0]]=p[2];}}
+// trechos soltos (mensagens que carregam nomes e números)
+const PHR=[
+ ['Mate o ladrão: ','Kill the thief: ','Tuez le voleur : '],['está com a bandeira! Proteja!',' has the flag! Protect!',' a le drapeau ! Protégez !'],
+ [' pegou a bandeira do ',' grabbed the flag of ',' a pris le drapeau de '],['Você pegou a bandeira do','You grabbed the flag of','Vous avez pris le drapeau de'],
+ ['devolveu a bandeira do','returned the flag of','a rendu le drapeau de'],['Você devolveu a bandeira do','You returned the flag of','Vous avez rendu le drapeau de'],
+ ['CAPTUROU a bandeira do','CAPTURED the flag of','a CAPTURÉ le drapeau de'],['tomou a bandeira','captured the flag','a pris le drapeau'],
+ ['Bandeira do ','Flag of ','Drapeau de '],['caiu no chão','dropped','est tombé'],['SUA EQUIPE CAPTUROU!','YOUR TEAM CAPTURED!','VOTRE ÉQUIPE A CAPTURÉ !'],
+ ['Tomando a bandeira','Capturing the flag','Prise du drapeau'],['é nossa','is ours','est à nous'],['Defenda a bandeira','Defend the flag','Défendez le drapeau'],
+ ['Todas as bandeiras são suas!','All flags are yours!','Tous les drapeaux sont à vous !'],['Bandeira','Flag','Drapeau'],
+ ['equipes vivas','teams alive','équipes en vie'],['zona fechando!','zone closing!','zone en réduction !'],['restam','left','restants'],
+ ['muda em','changes in','change dans'],['Coroa','Crown','Couronne'],['livre','free','libre'],['(disputa)','(contested)','(disputé)'],
+ ['abates','kills','éliminations'],['quedas','deaths','morts'],['na cabeça','headshots','tirs à la tête'],['precisão','accuracy','précision'],['melhor sequência','best streak','meilleure série'],
+ ['capturas','captures','captures'],['Você','You','Vous'],['Pegou ','Picked up ','Récupéré '],['onda','wave','vague'],['Defenda','Defend','Défendez'],
+ ['Elimine as outras equipes','Eliminate the other teams','Éliminez les autres équipes'],['Tome as bandeiras','Capture the flags','Prenez les drapeaux'],
+ ['Pistola','Pistol','Pistolet'],['Fuzil','Rifle','Fusil'],['Escopeta','Shotgun','Fusil à pompe'],['Submetralhadora','SMG','Pistolet-mitrailleur'],
+];
+const _lead=/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*?)(\s*)$/;
+function tr(s){
+  if(LANG==='pt'||typeof s!=='string'||!s)return s;
+  const d=I18N[LANG],ix=LANG==='en'?1:2;
+  if(d[s]!==undefined)return d[s];
+  const m=s.match(_lead);
+  if(m&&m[2]&&m[2]!==s&&d[m[2]]!==undefined)return m[1]+d[m[2]]+m[3];
+  if(s.indexOf('·')>0&&s.length<160){const parts=s.split(/\s+·\s+/);if(parts.length>1)return parts.map(tr).join(' · ');}
+  const tail=s.match(/^(.*?)(\s+\d+ m)$/);if(tail&&tail[1]){const r=tr(tail[1]);if(r!==tail[1])return r+tail[2];}
+  const pc=s.match(/^(.*?:\s)([^:]+)$/);if(pc&&d[pc[1].trim()]!==undefined){return d[pc[1].trim()]+' '+tr(pc[2]);}
+  let o=s;for(const p of PHR)if(o.indexOf(p[0])>=0)o=o.split(p[0]).join(p[ix]);
+  return o;
+}
+function i18nText(n){
+  const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|CANVAS|TEXTAREA|INPUT|OPTION_X)$/.test(p.nodeName))return;
+  if(n._t===undefined||n.nodeValue!==n._t)n._o=n.nodeValue;
+  const o=n._o,m=o.match(/^(\s*)([\s\S]*?)(\s*)$/),t=LANG==='pt'||!m[2]?o:m[1]+tr(m[2])+m[3];
+  if(n.nodeValue!==t)n.nodeValue=t;n._t=t;
+}
+function i18nTree(root){
+  if(root.nodeType===3){i18nText(root);return;}
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))i18nText(n);
+  const els=root.querySelectorAll?root.querySelectorAll('[aria-label],[title]'):[];
+  for(const el of els){for(const a of ['aria-label','title']){if(!el.hasAttribute(a))continue;const k='_o_'+a;if(el[k]===undefined||el.getAttribute(a)!==el[k+'t'])el[k]=el.getAttribute(a);const v=LANG==='pt'?el[k]:tr(el[k]);if(el.getAttribute(a)!==v)el.setAttribute(a,v);el[k+'t']=v;}}
+}
+function applyLang(){i18nTree(document.body);document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;}
+function setLang(l){if(!LANGS[l])return;LANG=l;CFG.lang=l;saveCfg();applyLang();const b=$('bLang');if(b)b.textContent=LANGS[l][0];}
+function initI18n(){
+  const nav=(navigator.language||'pt').slice(0,2);
+  LANG=LANGS[CFG.lang]?CFG.lang:(LANGS[nav]?nav:'pt');
+  try{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)i18nTree(n);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  applyLang();const b=$('bLang');if(b){b.textContent=LANGS[LANG][0];b.onclick=()=>{const k=Object.keys(LANGS);setLang(k[(k.indexOf(LANG)+1)%k.length]);if($('pop').style.display!=='none'&&$('pTeam').style.display==='block')drawTeam();};}
+}
 
 // ---------- perfil (nível e XP ficam salvos no celular) ----------
 const PROF={xp:0,matches:0,wins:0,kills:0,best:0,hs:0,mis:[],coins:0,own:{camo:[],cross:[],outfit:[]},st:{shots:0,hits:0,deaths:0,caps:0,time:0,modes:{}},hist:[],daily:{d:'',n:0}};
@@ -1207,7 +1438,7 @@ function renderSprites(){
     if(b.down){addSpr(b.x,b.y,0,SPS[lk][b.skin].dead,0.42,false,b,'down');continue;}
     const fx=Math.cos(b.a),fy=Math.sin(b.a);
     const along=fx*cam.dX+fy*cam.dY,right=fx*(-cam.dY)+fy*cam.dX;
-    const set=b.isP&&MODE!=='sf'?playerSet(b.team):SPS[lk][b.skin];
+    const set=b.isP&&MODE!=='sf'?playerSet(b.team):(allySet(b)||SPS[lk][b.skin]);
     let view,flip=false;
     if(along>0.62)view='back';else if(along<-0.62)view='front';else{view='side';flip=right>0;}
     let pose=0;
@@ -1296,9 +1527,9 @@ let grenades=[],booms=[],nums=[],supply=null,supplyT=55;
 let introT=0,endT=0,firstBlood=false,matchXP=0,medals=[],medalCur=null,lastKillT=-9,multi=0;
 const ST={kills:0,deaths:0,hs:0,shots:0,hits:0,caps:0,best:0,grenK:0};
 
-function say(t,sec,col){msg.t=t;msg.time=sec||1.6;msg.col=col||'#fff';}
-function bigMsg(t,col,sub){banner.t=t;banner.time=2.2;banner.col=col||'#fff';banner.sub=sub||'';}
-function pushFeed(t,col){if(GM==='br')t=t.replace(/ \[[^\]]*\]/g,'');feed.push({t,col:col||'#fff',life:6});if(feed.length>4)feed.shift();}
+function say(t,sec,col){msg.t=tr(t);msg.time=sec||1.6;msg.col=col||'#fff';}
+function bigMsg(t,col,sub){banner.t=tr(t);banner.time=2.2;banner.col=col||'#fff';banner.sub=tr(sub||'');}
+function pushFeed(t,col){if(GM==='br')t=t.replace(/ \[[^\]]*\]/g,'');t=tr(t);feed.push({t,col:col||'#fff',life:6});if(feed.length>4)feed.shift();}
 
 function roofOK(x,y){const r=0.26;for(const [ox,oy] of [[-r,-r],[r,-r],[r,r],[-r,r]]){const tx=Math.floor(x+ox),ty=Math.floor(y+oy);if(!inB(tx,ty))return false;const i=ty*W+tx;if(T[i]!==FL||BID[i]!==RBM)return false;}return true;}
 function canStand(x,y){
@@ -2184,7 +2415,7 @@ const TUT_STEPS=[
  {ic:'💣',t:'Toque na GRANADA para jogar para onde você olha',btn:'g',pc:'aperte G',init(){player.gren=Math.max(player.gren,2);TUT.g0=player.gren;},done(){return player.gren<TUT.g0;}},
  {ic:'🏆',t:'Pronto! Agora é contigo. Boa sorte no morro!',init(){TUT.endT=2.8;},done(){return false;}}];
 function offerTutorial(){
-  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎓 Primeira vez no morro?';
+  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar','pTeam'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎓 Primeira vez no morro?';
   $('pHelp').innerHTML=`<div class="hp"><span class="hic">🎓</span><div><p>Faça o <b>tutorial</b>: em 1 minuto você aprende a andar, mirar, atirar, agachar, dar carrinho, pegar arma e jogar granada.</p><p>Ganha <b>150 🪙</b> na primeira vez.</p></div></div><div class="hn"><button class="ob o" id="tYes" style="min-width:180px">🎓 Fazer agora</button><button class="o" id="tNo" style="min-width:140px;border:0;color:#fff;font:inherit;cursor:pointer;justify-content:center">Agora não</button></div>`;
   $('tYes').onclick=()=>{$('pop').style.display='none';startTutorial();};$('tNo').onclick=()=>{$('pop').style.display='none';PROF.tut=PROF.tut||'skip';saveProf();};
 }
@@ -2555,7 +2786,7 @@ function startMatch(t){
   lastStart=t;
   GM=['morro','sf','treino','horda','rei','br','ctf'].includes(CFG.mode)?CFG.mode:'morro';
   MODE=GM==='sf'?'sf':'morro';
-  TEAMS=GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;NT=GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
+  TEAMS=GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;applyCustomTeam(t);NT=GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
   MAPVAR=(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
   const tod=MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
@@ -2567,7 +2798,7 @@ function startMatch(t){
   pts=[0,0,0,0,0];deathBy=null;streak=0;supply=null;supplyT=GM==='treino'?1e9:50+R()*20;firstBlood=false;matchXP=0;lastKillT=-9;multi=0;
   for(const k in ST)ST[k]=0;
   bots=[];player=null;ENTS=[];
-  player=mkEnt(t,true);ENTS=[player];
+  player=mkEnt(t,true);ENTS=[player];player.name=(CFG.pname||'').trim()||'Você';if(CFG.skin!=null)player.skin=CFG.skin;
   if(GM==='sf'){
     player.cls=CFG.cls in CLASSES?CFG.cls:'assalto';applyLoadout(player);
     const clsList=['assalto','assalto','atirador','invasor'];
@@ -2955,7 +3186,7 @@ const WPN={x:()=>LAY('w',isTouch?vw-240*BSZ()-104:vw-124),y:()=>LAY('w',vh-60,1)
 const JR=58;
 function inRect(r,x,y,pad){pad=pad||6;return x>=r.x()-pad&&x<=r.x()+r.w+pad&&y>=r.y()-pad&&y<=r.y()+r.h+pad;}
 function pill(x,y,w,h,fill,stroke){crr(x,y,w,h,h/2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
-function txt(t,x,y,size,col,align,base,bold){ctx.font=`${bold===false?'':'bold '}${size}px system-ui,sans-serif`;ctx.textAlign=align||'left';ctx.textBaseline=base||'top';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t,x+1,y+1);ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);}
+function txt(t,x,y,size,col,align,base,bold){if(LANG!=='pt')t=tr(t);ctx.font=`${bold===false?'':'bold '}${size}px system-ui,sans-serif`;ctx.textAlign=align||'left';ctx.textBaseline=base||'top';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t,x+1,y+1);ctx.fillStyle=col||'#fff';ctx.fillText(t,x,y);}
 const SX=()=>vw/RW,SY=()=>vh/RH;
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,225,150,.9)');gr.addColorStop(0.25,'rgba(255,200,120,.35)');gr.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c;})();
 let RAIN=false,thunderT=0,thunderSnd=0,lightning=0;
@@ -3410,14 +3641,14 @@ function showBoard(){
   let shown=list.slice(0,rows);if(list.indexOf(player)>=rows)shown=list.slice(0,rows-1).concat([player]);
   let tb=br?`<table><tr><th>Lugar</th><th>Jogador</th><th style="text-align:right">Abates</th><th>Situação</th></tr>`:`<table><tr><th>#</th><th>Jogador</th><th>Grupo</th><th style="text-align:right">Abates</th><th style="text-align:right">Quedas</th>${sfm?'<th style="text-align:right">Vidas</th>':''}</tr>`;
   for(const e of shown){const i=list.indexOf(e);
-    if(br){tb+=`<tr class="${e.isP?'me':''}${e===mvp?' mvp':''}"><td>${e.out?e.place+'º':'—'}</td><td>${e===mvp?'⭐ ':''}${e.isP?'Você':e.name}</td><td class="n">${e.kills}</td><td>${e.out?'caiu':'de pé'}</td></tr>`;continue;}
-    tb+=`<tr class="${e.isP?'me':''}${e===mvp?' mvp':''}"><td>${i+1}</td><td>${e===mvp?'⭐ ':''}${e.isP?'Você':e.name}</td><td><span class="dot" style="background:${TEAMS[e.team].color}"></span>${TEAMS[e.team].short}</td><td class="n">${e.kills}</td><td class="n">${e.deaths}</td>${sfm?`<td class="n">${Math.max(0,e.lives)}</td>`:''}</tr>`;}
+    if(br){tb+=`<tr class="${e.isP?'me':''}${e===mvp?' mvp':''}"><td>${e.out?e.place+'º':'—'}</td><td>${e===mvp?'⭐ ':''}${e.name}</td><td class="n">${e.kills}</td><td>${e.out?'caiu':'de pé'}</td></tr>`;continue;}
+    tb+=`<tr class="${e.isP?'me':''}${e===mvp?' mvp':''}"><td>${i+1}</td><td>${e===mvp?'⭐ ':''}${e.name}</td><td><span class="dot" style="background:${TEAMS[e.team].color}"></span>${TEAMS[e.team].short}</td><td class="n">${e.kills}</td><td class="n">${e.deaths}</td>${sfm?`<td class="n">${Math.max(0,e.lives)}</td>`:''}</tr>`;}
   tb+='</table>';
   const title=GM==='horda'?'FIM DA HORDA':br?(RES.won?'🏆 SÓ VOCÊ FICOU!':`${myPos}º LUGAR`):RES.won?'🏆 VITÓRIA!':'FIM DE PARTIDA';
   const sub=br?`Só Um Fica · ${MAPS[MAPVAR].name} · ${BR.n} jogadores`:`${GM==='horda'?'Horda':GM==='rei'?'Rei do Morro':GM==='ctf'?'Caça-Bandeira':sfm?'Forças Especiais':'Guerra no Morro'}${MODE!=='sf'?' · '+MAPS[MAPVAR].name:''} · você ficou em ${myPos}º de ${list.length}`;
   const xp=RES.lines.slice(0,4).map(l=>l.replace(/</g,'&lt;')).join('\n')+(UNLOCKS.length?'\n🔓 Liberado: '+UNLOCKS.join(', '):'');
   $('bw').innerHTML=`<div class="bl">${tb}</div><div class="br"><h2 style="color:${RES.won?'#57cc99':'#ffb703'}">${title}</h2><div class="sub">${sub}</div>`+
-    (mvp?`<div class="mvpbox">⭐ <span>DESTAQUE<br><b style="color:${TEAMS[mvp.team].color}">${mvp.isP?'Você':mvp.name}</b> · ${mvp.kills} abates</span></div>`:'')+
+    (mvp?`<div class="mvpbox">⭐ <span>DESTAQUE<br><b style="color:${TEAMS[mvp.team].color}">${mvp.name}</b> · ${mvp.kills} abates</span></div>`:'')+
     `<div class="xp">${xp}</div><button id="bOk">Continuar ▶</button></div>`;
   showEl('board');
   $('bOk').onclick=()=>{$('board').style.display='none';showMenu(UNLOCKS.length?'🔓 Liberado: '+UNLOCKS.join(', '):'');RES=null;};
@@ -3701,7 +3932,7 @@ const RLAST={},VOICES={};let radioT=0;
 function loadVoices(){try{for(const v of speechSynthesis.getVoices()){const k=v.lang.replace('_','-');if(!VOICES[k]||v.localService)VOICES[k]=v;const s=k.slice(0,2);if(!VOICES[s])VOICES[s]=v;}}catch(_){}}
 try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}}catch(_){}
 function radioSet(e){if(MODE==='sf')return RADIO[['','bope','seal','sas','gign'][e.team]];return e.team===3?RADIO.pm:RADIO.m;}
-function radio(e,kind,force){
+function radio(e,kind,force){if(LANG!=='pt')return;
   if(!player||state!=='play'||!e)return;
   if(e===player||e.team!==player.team){ // procura um colega para falar
     let b=null,bd=1e9;for(const o of bots){if(o.team!==player.team||o.dead||o.out)continue;const d=Math.hypot(o.x-player.x,o.y-player.y);if(d<bd){bd=d;b=o;}}
@@ -4114,7 +4345,8 @@ const HELP=[
 let helpI=0,toastT=null;
 function toast(t,sec){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none';},(sec||4)*1000);}
 function openPop(kind){
-  showEl('pop');$('popT').textContent='';$('pOpt').style.display=kind==='opt'?'grid':'none';$('pMis').style.display=kind==='mis'?'grid':'none';$('pHelp').style.display=kind==='help'?'block':'none';$('pShop').style.display=kind==='shop'?'block':'none';$('pCar').style.display=kind==='car'?'block':'none';
+  showEl('pop');$('popT').textContent='';$('pOpt').style.display=kind==='opt'?'grid':'none';$('pMis').style.display=kind==='mis'?'grid':'none';$('pHelp').style.display=kind==='help'?'block':'none';$('pShop').style.display=kind==='shop'?'block':'none';$('pCar').style.display=kind==='car'?'block':'none';$('pTeam').style.display=kind==='team'?'block':'none';
+  if(kind==='team'){$('popT').textContent='👥 Meu time';drawTeam();}
   if(kind==='opt'){$('popT').textContent='⚙️ Opções';fillVisualOpts();tabOpt(OPT_TAB);}
   if(kind==='mis'){$('popT').textContent='🏅 Missões';$('pMis').innerHTML=misHTML();}
   if(kind==='shop'){$('popT').innerHTML=`🛒 Loja <small style="font-size:.7em;color:#ffd166;margin-left:10px">${PROF.coins} 🪙</small>`;drawShop();}
@@ -4131,16 +4363,69 @@ function fillVisualOpts(){const camo=$('oCamo'),cr=$('oCross'),lv=curLevel();
 const OUTFITS={padrao:{name:'Do grupo',price:0},preta:{name:'Preta e dourada',price:400,shirt:'#1b1b1b',shD:'#0e0e0e',trim:'#ffd166',num:'99'},verdeamarela:{name:'Verde e amarela',price:500,shirt:'#1e9e45',shD:'#14733a',trim:'#ffd400',num:'10'},
   branca:{name:'Branca',price:300,shirt:'#f1f1f1',shD:'#c9c9c9',trim:'#1b1b1b',num:'1'},azul:{name:'Azul marinho',price:450,shirt:'#1d3557',shD:'#12233a',trim:'#a8dadc',num:'5'},
   vermelha:{name:'Vermelho sangue',price:600,shirt:'#8b0000',shD:'#5c0000',trim:'#111111',num:'13'},camuflada:{name:'Camuflada',price:800,shirt:'#4b5b3a',shD:'#36432a',trim:'#2a3320',num:'',head:'cap',hc:'#36432a'},
+  custom:{name:'Personalizada',price:0,custom:true,get shirt(){return CFG.my.shirt;},get shD(){return shade(CFG.my.shirt,-0.3);},get trim(){return CFG.my.trim;},get num(){return CFG.my.num;},get head(){return CFG.my.head;},get hc(){return shade(CFG.my.shirt,-0.45);},get pants(){return CFG.my.pants;},get paD(){return shade(CFG.my.pants,-0.35);},get shorts(){return CFG.my.type==='bermuda';},get vestOn(){return CFG.my.type==='colete';}},
   roxa:{name:'Roxa neon',price:700,shirt:'#7b2cbf',shD:'#55208a',trim:'#39ff14',num:'23'}};
-const ownOutfit=k=>k==='padrao'||PROF.own.outfit.includes(k);
+const ownOutfit=k=>k==='padrao'||k==='custom'||PROF.own.outfit.includes(k);
 const outfitNow=()=>OUTFITS[CFG.outfit]&&ownOutfit(CFG.outfit)?CFG.outfit:'padrao';
-function outfitFor(team,k){const o=Object.assign({},OUT[team]);const f=OUTFITS[k||outfitNow()];if(f&&f.shirt){o.shirt=f.shirt;o.shD=f.shD;o.trim=f.trim;o.num=f.num;if(f.head){o.head=f.head;o.hc=f.hc;}if(o.vest&&team===3)o.vest=f.shD;}return o;}
+function outfitFor(team,k){const o=Object.assign({},OUT[team]);const f=OUTFITS[k||outfitNow()];if(f&&f.shirt){o.shirt=f.shirt;o.shD=f.shD;o.trim=f.trim;o.num=f.num;if(f.head){o.head=f.head;o.hc=f.hc;}if(o.vest&&team===3)o.vest=f.shD;
+  if(f.pants){o.pants=f.pants;o.paD=f.paD;o.shorts=!!f.shorts;if(f.vestOn)o.vest=f.shD;else if(f.custom&&team!==3)delete o.vest;}}return o;}
 const PSETS={};
+// ---- personalização: nome, equipe, cor, roupa ----
+function shade(hex,k){const [r,g,b]=hexRgb(hex);const f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+const PALETTE=['#d62828','#f4a261','#f0a202','#ffd400','#2a9d8f','#1e9e45','#4cc9f0','#1d3557','#7b2cbf','#ff70a6','#f1f1f1','#1b1b1b','#8d5a35','#4b5b3a'];
+const HEADS=[['bandana','Bandana'],['cap','Boné'],['helmet','Capacete'],['balaclava','Balaclava'],['gasmask','Máscara']];
+const TYPES=[['camisa','Camiseta e calça'],['bermuda','Camiseta e bermuda'],['colete','Colete tático']];
+const SKINC=['#5b3a26','#8d5a35','#c48a5a'];
+const TBAK=new Map(),ASETS={};
+function applyCustomTeam(t){
+  for(const arr of [TEAMS_M,TEAMS_H,TEAMS_T,TEAMS_SF])for(const o of arr){if(!o)continue;if(!TBAK.has(o))TBAK.set(o,{name:o.name,short:o.short,color:o.color});const b=TBAK.get(o);o.name=b.name;o.short=b.short;o.color=b.color;}
+  const nm=(CFG.tname||'').trim(),col=CFG.tcol;
+  for(const arr of [TEAMS_M,TEAMS_H,TEAMS_T,TEAMS_SF]){const o=arr[t];if(!o)continue;
+    if(nm){o.name=nm;const ini=nm.replace(/[^A-Za-zÀ-ÿ0-9 ]/g,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase();o.short=(ini.length>=2?ini:nm.replace(/\s/g,'').toUpperCase()).slice(0,4);}
+    if(col)o.color=col;}
+}
+function allySet(b){
+  if(CFG.outfit!=='custom'||!player||b.team!==player.team||MODE==='sf'||GM==='br'||b.dummy||b.isP)return null;
+  const key=b.team+':'+b.skin+':'+JSON.stringify(CFG.my);if(!ASETS[key])ASETS[key]=personSet(outfitFor(b.team,'custom'),b.skin);return ASETS[key];
+}
+function clearSets(){for(const k in PSETS)delete PSETS[k];for(const k in ASETS)delete ASETS[k];}
+function drawTeam(){
+  const m=CFG.my,t=CFG.lastTeam||1,on=CFG.outfit==='custom';
+  const sw=(cur,key,list)=>list.map(c=>`<button class="sw${cur===c?' on':''}" data-k="${key}" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+  const opt=(list,cur)=>list.map(([k,n])=>`<option value="${k}"${cur===k?' selected':''}>${n}</option>`).join('');
+  $('pTeam').innerHTML=`<div class="tm">
+   <div class="tcol"><div class="f"><b>Idioma</b><div>${Object.entries(LANGS).map(([k,v])=>`<button class="ib lg${LANG===k?' on':''}" data-l="${k}">${v[0]} ${v[1]}</button>`).join('')}</div></div>
+    <div class="f"><b>Nome do jogador</b><input type="text" id="tPn" maxlength="14" value="${(CFG.pname||'').replace(/"/g,'')}" placeholder="Você"></div>
+    <div class="f"><b>Nome da equipe</b><input type="text" id="tTn" maxlength="18" value="${(CFG.tname||'').replace(/"/g,'')}" placeholder="${TBAK.has(TEAMS_M[t])?TBAK.get(TEAMS_M[t]).name:TEAMS_M[t].name}"></div>
+    <div class="f"><b>Cor da equipe</b><div>${sw(CFG.tcol,'tcol',PALETTE)}<button class="sw rs" data-k="tcol" data-v="">↺</button></div></div>
+    <div class="f"><b>Tom de pele</b><div>${sw(SKINC[CFG.skin==null?1:CFG.skin],'skin',SKINC)}</div></div></div>
+   <div class="tcol"><div class="f"><label><input type="checkbox" id="tOn"${on?' checked':''}> <b>Usar roupa personalizada</b></label></div>
+    <div class="f"><b>Cor da camisa</b><div>${sw(m.shirt,'shirt',PALETTE)}</div></div>
+    <div class="f"><b>Cor da calça</b><div>${sw(m.pants,'pants',PALETTE)}</div></div>
+    <div class="f"><b>Cor do detalhe</b><div>${sw(m.trim,'trim',PALETTE)}</div></div>
+    <div class="f"><b>Tipo de roupa</b> <select id="tTy">${opt(TYPES,m.type)}</select> <b>Cabeça</b> <select id="tHd">${opt(HEADS,m.head)}</select> <b>Número</b> <input type="text" id="tNm" maxlength="2" size="2" value="${m.num||''}"></div></div>
+   <div class="tpv"><canvas class="pvc2" width="64" height="128" id="tPv"></canvas></div></div>`;
+  const pv=()=>{const c=$('tPv');if(!c)return;const set=playerSet(t,on||CFG.outfit==='custom'?'custom':undefined),g=c.getContext('2d');g.clearRect(0,0,64,128);g.imageSmoothingEnabled=false;g.drawImage(sprCanvas(set.front[0]),0,0);};
+  const changed=()=>{clearSets();saveCfg();applyCustomTeam(t);pv();};
+  for(const b of $('pTeam').querySelectorAll('.lg'))b.onclick=()=>{setLang(b.dataset.l);};
+  $('tPn').oninput=e=>{CFG.pname=e.target.value;saveCfg();};
+  $('tTn').oninput=e=>{CFG.tname=e.target.value;changed();};
+  for(const b of $('pTeam').querySelectorAll('.sw'))b.onclick=()=>{
+    const k=b.dataset.k,v=b.dataset.v;
+    if(k==='tcol'){CFG.tcol=v||null;}else if(k==='skin'){CFG.skin=SKINC.indexOf(v);}else{m[k]=v;if(k!=='skin'&&!CFG.outfit!=='custom'){CFG.outfit='custom';}}
+    changed();drawTeam();};
+  $('tOn').onchange=e=>{CFG.outfit=e.target.checked?'custom':'padrao';if(e.target.checked&&!m._i){m._i=1;m.shirt=CFG.tcol||m.shirt;}changed();drawTeam();};
+  $('tTy').onchange=e=>{m.type=e.target.value;CFG.outfit='custom';changed();drawTeam();};
+  $('tHd').onchange=e=>{m.head=e.target.value;CFG.outfit='custom';changed();drawTeam();};
+  $('tNm').oninput=e=>{m.num=e.target.value.replace(/[^0-9A-Za-z]/g,'').slice(0,2);CFG.outfit='custom';changed();};
+  pv();
+}
+
 function personSet(o,s){const S=SKINS[s][0],SD=SKINS[s][1],set={front:[],back:[],side:[]};
   for(const view of ['front','back','side'])for(let pose=0;pose<4;pose++){const c=cvs(64,128),g=g2(c);g.fillStyle='rgba(0,0,0,.3)';el(g,32,124,15,3);g.fill();const walk=pose===1?1:pose===2?-1:0,shoot=pose===3;
     if(view==='side')personSide(g,o,S,SD,walk,shoot);else personFront(g,o,S,SD,view==='back',walk,shoot);set[view][pose]=finishSprite(c,true);}
   const c=cvs(128,32);personDead(g2(c),o,S,SD);set.dead=finishSprite(c,true);return set;}
-function playerSet(team,k){k=k||outfitNow();team=team||(player?player.team:1);const key=team+':'+k+':'+(player?player.skin:1);if(!PSETS[key])PSETS[key]=personSet(outfitFor(team,k),player?player.skin:1);return PSETS[key];}
+function playerSet(team,k){k=k||outfitNow();team=team||(player?player.team:1);const sk=player?player.skin:(CFG.skin==null?1:CFG.skin),key=team+':'+k+':'+sk+(k==='custom'?JSON.stringify(CFG.my):'');if(!PSETS[key])PSETS[key]=personSet(outfitFor(team,k),sk);return PSETS[key];}
 function sprCanvas(spr){if(spr._cv)return spr._cv;const c=document.createElement('canvas');c.width=spr.w;c.height=spr.h;const id=new ImageData(new Uint8ClampedArray(spr.d.buffer.slice(0)),spr.w,spr.h);c.getContext('2d').putImageData(id,0,0);spr._cv=c;return c;}
 const MENUCH={t:0};
 function drawMenuChars(dt){MENUCH.t+=dt;const t=MENUCH.t;
@@ -4152,7 +4437,7 @@ const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e
 const DAILY=[80,100,120,150,180,220,350];
 function checkDaily(){const td=today();if(PROF.daily.d===td)return false;
   const n=PROF.daily.d&&dayDiff(PROF.daily.d,td)===1?(PROF.daily.n%7)+1:1;
-  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎁 Recompensa do dia';
+  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar','pTeam'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎁 Recompensa do dia';
   $('pHelp').innerHTML=`<div class="dly">${DAILY.map((v,i)=>`<div class="${i+1===n?'t':i+1<n?'p':''}"><span class="gi">${i===6?'💰':i+1<n?'✅':'🎁'}</span>Dia ${i+1}<br><b>${v} 🪙</b></div>`).join('')}</div><p style="text-align:center;margin:max(6px,2vh) 0">Entre todo dia para o prêmio crescer. No 7º dia vem o baú grande!</p><div class="hn"><button class="o ob" id="dGet" style="min-width:220px">Pegar ${DAILY[n-1]} 🪙</button></div>`;
   $('dGet').onclick=()=>{PROF.daily={d:td,n};PROF.coins+=DAILY[n-1];saveProf();sfx('medal');vib(40,true);$('pop').style.display='none';$('prof').innerHTML=profHTML();toast(`+${DAILY[n-1]} 🪙`,3);};
   return true;}
@@ -4213,7 +4498,7 @@ function showMenu(res){
 function bindOpts(){
   $('tEnter').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';showMenu('');if(!PROF.tut)setTimeout(offerTutorial,350);};
   $('tQuick').onclick=()=>{audioInit();goFull();CFG.mode='br';saveCfg();startWithLoading(CFG.lastTeam||1);};
-  $('bShop').onclick=()=>openPop('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>openPop('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
+  $('bTeam').onclick=()=>openPop('team');$('bShop').onclick=()=>openPop('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>openPop('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
   $('pop').onclick=e=>{if(e.target===$('pop'))$('pop').style.display='none';};$('bOptP').onclick=()=>openPop('opt');
   const a=$('oAuto'),s=$('oSens'),sv=$('oSensV'),q=$('oQ'),so=$('oSom'),td=$('oTod');
   td.value=CFG.tod||'auto';td.onchange=()=>{CFG.tod=td.value;saveCfg();};
@@ -4283,6 +4568,7 @@ try{
 }catch(e){reportErr(e);}
 const firstTouch=()=>{audioInit();if(state==='menu'||state==='title')musStart('menu');$('tHint').style.display='none';window.removeEventListener('pointerdown',firstTouch,true);window.removeEventListener('touchstart',firstTouch,true);window.removeEventListener('keydown',firstTouch,true);};
 window.addEventListener('pointerdown',firstTouch,true);window.addEventListener('touchstart',firstTouch,true);window.addEventListener('keydown',firstTouch,true);
+initI18n();applyCustomTeam(CFG.lastTeam||1);
 requestAnimationFrame(frame);
 window.__guerra={PROF,checkDaily,openPop,startTutorial,get TUT(){return TUT;},openEditor,showTitle,startWithLoading,playerSet,DC,get BR(){return BR;},get HILL(){return HILL;},get HELI(){return HELI;},get MORT(){return MORT;},callMortar,callHeli,toggleCrouch,knife,moveHill,musRender,get HORDE(){return HORDE;},get TRN(){return TRN;},get VEH(){return VEH;},get MUS(){return MUS;},get KC(){return KC;},get LASTKILL(){return LASTKILL;},get GM(){return GM;},get CAM(){return CAM;},breakTile,crHp,spawnHordeEnemy,startWave,damageVehicle,radio,showBoard,musStart,musStinger,giveAtt,magOf,MAPS,startMatch,update,draw,endMatch,useAbility,setPause,throwGrenade,toggleAds,weaponButton,playerGrenade,spawnSupply,applyTOD,
   get supply(){return supply;},get deathInfo(){return deathInfo;},refreshMissions,missionEvent,MDEF,get GAS(){return GAS;},get smokes(){return smokes;},get elimOrder(){return elimOrder;},get MODE(){return MODE;},CFG,genArena,aliveTeams,get grenades(){return grenades;},get ST(){return ST;},get introT(){return introT;},set introT(v){introT=v;},get medalCur(){return medalCur;},get nums(){return nums;},get booms(){return booms;},get endT(){return endT;},get matchT(){return matchT;},set matchT(v){matchT=v;},get PROF(){return PROF;},
