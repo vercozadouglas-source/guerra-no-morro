@@ -1,4 +1,4 @@
-GUERRA NO MORRO — versão final 7.1 — como gerar o APK
+GUERRA NO MORRO — versão 8.0 — como gerar o APK
 ======================================================
 
 O jogo inteiro está em app/src/main/assets/index.html.
