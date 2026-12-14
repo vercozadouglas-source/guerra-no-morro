@@ -1216,6 +1216,8 @@ function renderSprites(){
   }
   for(const it of items){const tex=it.t==='U'?SP.itemU:it.t==='A'?SP.itemA:it.t==='F'?SP.itemF:it.t==='E'?SP.itemE:it.t==='S'?SP.itemS:it.t==='M'?SP.itemM:it.t==='G'?SP.itemG:it.t==='K'?SP.itemK:SP.itemC;addSpr(it.x,it.y,0.12+Math.sin(time*3+it.ph)*0.07,tex,it.t==='C'?0.55:0.45,false,null,'i');}
   for(const b of bocas)addSpr(b.x,b.y,0,SP.flag[b.owner][(Math.floor(time*3+b.k)%2)],3.4,false,null,'f');
+  if(CTF)for(const f of CTF.flags){if(!f||f.state==='carried')continue;addSpr(f.x,f.y,0,SP.flag[f.team][(Math.floor(time*3+f.team)%2)],f.state==='home'?1.7:1.3,false,null,'f');}
+  if(CTF)for(const f of CTF.flags){if(!f||f.state!=='carried'||!f.carrier||f.carrier===player)continue;addSpr(f.carrier.x,f.carrier.y,1.75,SP.flag[f.team][(Math.floor(time*3)%2)],0.9,false,null,'f');}
   for(const d of DECOR)addSpr(d.x,d.y,d.z0,d.tex,d.wz,false,null,'d');
   if(HELI){const right=HELI.vx*(-cam.dY)+HELI.vy*cam.dX;addSpr(HELI.x,HELI.y,4.3,SP.heli[Math.floor(time*22)%2],2.4,right>0,null,'v');}
   if(VEH&&!VEH.dead){const fx=Math.cos(VEH.a),fy=Math.sin(VEH.a),along=fx*cam.dX+fy*cam.dY,right=fx*(-cam.dY)+fy*cam.dX;
@@ -1426,12 +1428,13 @@ function faceObjective(){
   if(GM==='treino'){player.a=-Math.PI/2;lastA=player.a;return;}
   if(GM==='horda'){player.a=Math.atan2(40-player.y,56-player.x);lastA=player.a;return;}
   if(MODE==='sf'||GM==='br'){player.a=Math.atan2((GAS.on?GAS.cy:29.5)-player.y,(GAS.on?GAS.cx:35.5)-player.x);lastA=player.a;return;}
+  if(GM==='ctf'){player.a=Math.atan2(40-player.y,56-player.x);lastA=player.a;return;}
   const b=currentObjective();if(b)player.a=Math.atan2(b.y-player.y,b.x-player.x);lastA=player.a;
 }
 function respawn(e){
   if(e.out)return;
   e.hp=100;e.armor=0;e.wep='pistola';e.mag=WEP.pistola.mag;e.res=0;e.reload=0;e.dead=false;e.under=false;e.prot=2.2;e.sprint=0;e.hurtT=0;
-  e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.climb=null;if(e.isP)RB=0;
+  e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.climb=null;e.carry=null;if(e.isP)RB=0;
   if(MODE==='sf')applyLoadout(e);
   const ai=e.ai;ai.path=[];ai.tgt=null;ai.phase=null;ai.last=null;ai.flag=null;ai.attacker=null;ai.think=0.2;ai.burst=0;ai.grenCd=5+R()*8;
   const s=spawnPoint(e);e.x=s.x;e.y=s.y;e.a=R()*TAU;
@@ -1560,7 +1563,7 @@ function downedMate(e,r){let b=null,bd=r;for(const o of ENTS){if(o===e||o.team!=
 const DC={};
 function die(e,k,opt){
   {const c=opt&&opt.gas?'gas':opt&&opt.gren?'gren':opt&&opt.knife?'knife':k?(k.isP?'player':'bullet'):'none';DC[c]=(DC[c]||0)+1;}
-  e.down=false;
+  e.down=false;if(e.carry)ctfDrop(e,e.carry);
   e.dead=true;e.hp=0;e.deadT=time;e.rt=e.isP?4:6+R()*3;e.deaths++;e.under=false;e.ai.path=[];e.ads=false;e.shieldT=0;
   if(MODE==='sf'){e.lives--;if(e.lives<=0){e.out=true;e.rt=1e9;}else e.rt=e.isP?5:6;}
   if(GM==='horda'){e.rt=1e9;e.out=true;}
@@ -1680,6 +1683,7 @@ function think(e){
       else{ai.path.length=0;ai.think=0.4;faceToward(e,player.a,0.6);}}
     ai.mode='escort';return;
   }
+  if(GM==='ctf'&&CTF){thinkCTF(e);return;}
   if(MODE==='sf'||GM==='br'){thinkSF(e);return;}
   if(ai.phase){ai.think=0.5;return;}
   if(e.hp<45){const it=nearestItem(e,18,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
@@ -1777,7 +1781,7 @@ function updateBot(e,dt){
   ai.think-=dt;ai.grenCd-=dt;
   if(ai.think<=0)think(e);
   botAbility(e);
-  const sp=BSPEED*(e.sprint>0?1.5:1);
+  const sp=BSPEED*(e.sprint>0?1.5:1)*(e.carry?0.93:1);
   if(ai.tgt)combat(e,dt);
   else if(ai.phase==='toB'){
     if(!followPath(e,dt,sp)){const m=nearestMH(e.x,e.y);if(m&&Math.hypot(m.x-e.x,m.y-e.y)<1.3){e.under=true;ai.timer=2.5+R()*2;}else ai.phase=null;}
@@ -1864,7 +1868,7 @@ let HORDE=null;
 const HB={1:0,2:1,3:4},HCAP=12;
 // ---- Rei do Morro: uma coroa só, que muda de lugar ----
 let HILL=null;const RWIN=300,HILL_T=45;
-const winPts=()=>GM==='rei'?RWIN:WIN;
+const winPts=()=>GM==='rei'?RWIN:GM==='ctf'?CTF_GOAL:WIN;
 function setupHill(){
   const H=HILL={all:bocas.slice(),cells:[],i:-1,t:0,b:null,mine:0};
   for(let k=0;k<H.all.length;k++)H.cells.push([]);
@@ -1901,6 +1905,122 @@ function hillSpawn(e){
   const H=HILL;const c=H.all.filter(b=>b!==H.b&&Math.hypot(b.x-H.b.x,b.y-H.b.y)>13&&!enemyNear(b.x,b.y,e.team,12));
   if(!c.length)return null;c.sort((a,b)=>Math.hypot(a.x-H.b.x,a.y-H.b.y)-Math.hypot(b.x-H.b.x,b.y-H.b.y));
   const b=c[R()<0.6?0:(R()*c.length)|0];return randFree(b.x,b.y,1.5,5);
+}
+
+// ================= CAÇA-BANDEIRA =================
+// Cada equipe tem uma bandeira ESCONDIDA dentro de uma casa/prédio perto da sua base.
+// Ache a bandeira inimiga (esquente/esfrie), pegue, e leve até a SUA bandeira. Proteja a sua!
+let CTF=null;const CTF_GOAL=3,CTF_TIME=420;
+function setupCTF(){
+  RING.fill(0);bocas=[];
+  const cand=[];for(let i=0;i<N;i++)if(T[i]===FL&&REACH[i]&&BID[i]&&BH[BID[i]]>2)cand.push(i);
+  const flags=[null];
+  for(let t=1;t<=3;t++){
+    const sp=TEAMS[t].spawn;let best=null;
+    for(let k=0;k<600&&!best;k++){
+      const i=cand[(R()*cand.length)|0],x=i%W+.5,y=((i/W)|0)+.5,d=Math.hypot(x-sp[0],y-sp[1]);
+      if(d<14||d>34)continue;
+      if(flags.some(f=>f&&Math.hypot(f.hx-x,f.hy-y)<30))continue;
+      if([1,2,3].some(u=>u!==t&&Math.hypot(TEAMS[u].spawn[0]-x,TEAMS[u].spawn[1]-y)<22))continue;
+      best={x,y};
+    }
+    if(!best){const i=cand[(R()*cand.length)|0];best={x:i%W+.5,y:((i/W)|0)+.5};}
+    flags.push({team:t,hx:best.x,hy:best.y,x:best.x,y:best.y,state:'home',carrier:null,t:0});
+  }
+  CTF={flags,caps:[0,0,0,0],found:[0,1,2,3].map(()=>[0,0,0,0]),cand,hot:0};
+  for(const e of ENTS){e.carry=null;}
+  for(let t=1;t<=3;t++)CTF.found[t][t]=1;
+}
+function ctfMsgFor(f,e,txt,col){if(player&&(e===player||e.team===player.team||f.team===player.team))pushFeed(txt,col||TEAMS[e.team].color);}
+function ctfPick(e,f){
+  f.state='carried';f.carrier=e;e.carry=f;CTF.found[e.team][f.team]=1;f.t=0;
+  pushFeed(`🚩 ${e.isP?'Você pegou':e.name+' ('+TEAMS[e.team].short+') pegou'} a bandeira do ${TEAMS[f.team].short}`,TEAMS[e.team].color);
+  if(e===player){bigMsg('VOCÊ PEGOU A BANDEIRA!',TEAMS[f.team].color,'Leve até a sua bandeira escondida');sfx('cap');vib(40);}
+  else if(player&&f.team===player.team){bigMsg('ROUBARAM SUA BANDEIRA!','#ff4d4d','Mate o ladrão: '+e.name);sfx('lost');radio(player,'flag');}
+  else if(player&&e.team===player.team){say(e.name+' está com a bandeira! Proteja!',2.2,'#ffd166');}
+}
+function ctfDrop(c,f){
+  if(!f||f.state!=='carried')return;
+  f.state='dropped';f.carrier=null;if(c){c.carry=null;f.x=c.x;f.y=c.y;}f.t=22;
+  pushFeed(`🚩 Bandeira do ${TEAMS[f.team].short} caiu no chão`,TEAMS[f.team].color);
+  if(player&&f.team===player.team)say('Sua bandeira caiu! Volte com ela!',2.2,'#57cc99');
+}
+function ctfReturn(f,e){
+  f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null;
+  if(e){pushFeed(`🚩 ${e.isP?'Você devolveu':e.name+' devolveu'} a bandeira do ${TEAMS[f.team].short}`,TEAMS[f.team].color);if(e.isP){medal('BANDEIRA DE VOLTA','#57cc99',40);sfx('pick');}}
+}
+function ctfCapture(c,f){
+  const C=CTF;C.caps[c.team]++;pts[c.team]=C.caps[c.team];c.carry=null;ctfReturn(f,null);
+  pushFeed(`🏁 ${TEAMS[c.team].name} CAPTUROU a bandeira do ${TEAMS[f.team].short}! (${C.caps[c.team]}/${CTF_GOAL})`,TEAMS[c.team].color);
+  if(c.isP){ST.caps++;medal('CAPTURA!','#ffd166',150);missionEvent('cap');bigMsg('CAPTUROU!',TEAMS[c.team].color,`${C.caps[c.team]} de ${CTF_GOAL}`);sfx('cap');vib(60);}
+  else if(player){bigMsg(c.team===player.team?'SUA EQUIPE CAPTUROU!':TEAMS[c.team].short+' CAPTUROU!',TEAMS[c.team].color,`${C.caps[c.team]} de ${CTF_GOAL}`);sfx(c.team===player.team?'cap':'lost');}
+}
+function updateCTF(dt){
+  const C=CTF;if(!C)return;
+  for(const f of C.flags){if(!f)continue;
+    if(f.state==='carried'){const c=f.carrier;
+      if(!c||c.dead||c.out){ctfDrop(c,f);continue;}
+      f.x=c.x;f.y=c.y;const own=C.flags[c.team];
+      if(Math.hypot(c.x-own.hx,c.y-own.hy)<1.5)ctfCapture(c,f);
+    } else if(f.state==='dropped'){f.t-=dt;if(f.t<=0){ctfReturn(f,null);if(player&&f.team===player.team)say('Sua bandeira voltou para casa',1.8,'#57cc99');}}
+  }
+  for(const e of ENTS){
+    if(e.dead||e.under||e.down||e.out||e.dummy)continue;
+    for(const f of C.flags){
+      if(!f||f.state==='carried')continue;
+      const d=Math.hypot(e.x-f.x,e.y-f.y);
+      if(f.team!==e.team&&d<5.5&&!C.found[e.team][f.team]){C.found[e.team][f.team]=1;if(player&&e.team===player.team)bigMsg('🚩 ACHARAM A BANDEIRA!',TEAMS[f.team].color,'Pegue e leve para a sua base');}
+      if(d<1.0){
+        if(f.team!==e.team&&!e.carry)ctfPick(e,f);
+        else if(f.team===e.team&&f.state==='dropped')ctfReturn(f,e);
+      }
+    }
+  }
+}
+// bots: levam a bandeira, devolvem a sua, caçam o ladrão e procuram nas casas
+function thinkCTF(e){
+  const C=CTF,ai=e.ai,own=C.flags[e.team];ai.mode='ctf';
+  if(e.carry){ai.think=goTo(e,own.hx,own.hy)?0.8:0.3;return;}
+  if(own.state==='dropped'&&(e.role!=='atk'||Math.hypot(own.x-e.x,own.y-e.y)<25)){ai.think=goTo(e,own.x,own.y)?0.8:0.3;return;}
+  if(own.state==='carried'&&own.carrier&&!own.carrier.dead&&e.role!=='roam'){const c=own.carrier;ai.think=goTo(e,c.x,c.y)?0.6:0.3;return;}
+  if(e.role==='def'){const a=R()*TAU,r=1+R()*5;ai.think=goTo(e,own.hx+Math.cos(a)*r,own.hy+Math.sin(a)*r)?1.5+R()*1.5:0.3;return;}
+  let tgt=null,bd=1e9;
+  for(const f of C.flags){
+    if(!f||f.team===e.team)continue;let p=null;
+    if(f.state==='dropped')p={x:f.x,y:f.y};
+    else if(f.state==='carried'&&f.carrier&&f.carrier.team!==e.team&&!f.carrier.dead)p={x:f.carrier.x,y:f.carrier.y};
+    else if(f.state==='home'&&C.found[e.team][f.team])p={x:f.hx,y:f.hy};
+    if(p){const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bd){bd=d;tgt=p;}}
+  }
+  if(tgt){ai.think=goTo(e,tgt.x,tgt.y)?0.7:0.3;return;}
+  if(ai.sTgt&&Math.hypot(ai.sTgt.x-e.x,ai.sTgt.y-e.y)>2.2&&ai.path.length){ai.think=0.8;return;}
+  const targets=C.flags.filter(f=>f&&f.team!==e.team&&f.state==='home'&&!C.found[e.team][f.team]);
+  const f=targets[(R()*targets.length)|0];if(!f){ai.think=0.5;return;}
+  const sp=TEAMS[f.team].spawn;
+  for(let k=0;k<40;k++){const i=C.cand[(R()*C.cand.length)|0],x=i%W+.5,y=((i/W)|0)+.5,d=Math.hypot(x-sp[0],y-sp[1]);
+    if(d<12||d>36)continue;if(goTo(e,x,y)){ai.sTgt={x,y};ai.think=1.2;return;}}
+  ai.think=0.4;
+}
+// alvo que o jogador deve seguir + "quente/frio"
+function ctfGuide(){
+  const C=CTF;if(!C||!player)return null;const me=player,own=C.flags[me.team];
+  if(me.carry)return{x:own.hx,y:own.hy,txt:'Leve a bandeira até a SUA base escondida',col:'#ffd166',hot:2,known:true};
+  if(own.state==='dropped')return{x:own.x,y:own.y,txt:'Sua bandeira caiu: volte com ela!',col:'#57cc99',hot:2,known:true};
+  if(own.state==='carried'&&own.carrier)return{x:own.carrier.x,y:own.carrier.y,txt:'ROUBARAM sua bandeira: mate o ladrão!',col:'#ff4d4d',hot:2,known:true};
+  let best=null,bd=1e9;
+  for(const f of C.flags){if(!f||f.team===me.team)continue;
+    let x=f.x,y=f.y,txt='',col='#fff',known=false;
+    if(f.state==='dropped'){known=true;txt='Bandeira caída: pegue!';col='#ffd166';}
+    else if(f.state==='carried'){if(f.carrier&&f.carrier.team===me.team)continue;known=true;x=f.carrier.x;y=f.carrier.y;txt='Mate quem está com a bandeira';col='#ff9f1c';}
+    else if(C.found[me.team][f.team]){known=true;txt='Bandeira achada: vá pegar!';col=TEAMS[f.team].color;}
+    const d=Math.hypot(x-me.x,y-me.y);
+    if(known&&d<bd){bd=d;best={x,y,txt,col,hot:2,known:true};}
+  }
+  if(best)return best;
+  // não achou: só dá calor/frio da bandeira inimiga escondida mais perta
+  let dm=1e9;for(const f of C.flags){if(!f||f.team===me.team||f.state!=='home')continue;dm=Math.min(dm,Math.hypot(f.hx-me.x,f.hy-me.y));}
+  const lvl=dm<9?4:dm<18?3:dm<32?2:dm<50?1:0,names=['❄️ Gelado','🥶 Frio','🌡️ Morno','🔥 Quente','🔥🔥 QUENTÍSSIMO'];
+  return{x:0,y:0,txt:'Procure nas casas: '+names[lvl],col:['#8ecae6','#8ecae6','#ffd166','#ff9f1c','#ff4d4d'][lvl],hot:lvl,known:false};
 }
 // ---- séries de abates: morteiro (7) e helicóptero (10) ----
 let MORT=null,HELI=null;
@@ -2369,7 +2489,7 @@ function updatePlayer(dt){
   const ox=p.x,oy=p.y;
   p.crouchT=clamp((p.crouchT||0)+(p.crouch?dt*6:-dt*6),0,1);
   if(p.slideT>0){p.slideT-=dt;moveXY(p,Math.cos(p.slideA),Math.sin(p.slideA),Math.max(0,p.slideV),dt);p.slideV-=dt*PSPEED*2.4;}
-  else if(L>0.02)moveXY(p,vx,vy,PSPEED*(p.sprint>0?1.8:1)*(running?1.35:1)*(1-0.4*p.adsT)*(p.shieldT>0?0.8:1)*(p.down?0.22:1)*(p.crouch?0.55:1),dt);
+  else if(L>0.02)moveXY(p,vx,vy,PSPEED*(p.sprint>0?1.8:1)*(running?1.35:1)*(1-0.4*p.adsT)*(p.shieldT>0?0.8:1)*(p.carry?0.93:1)*(p.down?0.22:1)*(p.crouch?0.55:1),dt);
   const mv=Math.hypot(p.x-ox,p.y-oy);p.spd=mv/dt;
   p.abilCd=Math.max(0,p.abilCd-dt);p.sprint=Math.max(0,p.sprint-dt);
   if(p.down){p.ads=false;p.crouch=false;p.slideT=0;lockOn=false;pulseFire=false;fireBuf=0;nearWpn=null;return p.spd;}
@@ -2433,14 +2553,14 @@ function toggleAds(v){if(!player||player.dead||player.down||introT>0)return;play
 // ---- partida ----
 function startMatch(t){
   lastStart=t;
-  GM=['morro','sf','treino','horda','rei','br'].includes(CFG.mode)?CFG.mode:'morro';
+  GM=['morro','sf','treino','horda','rei','br','ctf'].includes(CFG.mode)?CFG.mode:'morro';
   MODE=GM==='sf'?'sf':'morro';
-  TEAMS=GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;NT=GM==='morro'||GM==='rei'||GM==='br'?3:4;
-  MAPVAR=(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br')&&MAPS[CFG.map]?CFG.map:'classico';
+  TEAMS=GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;NT=GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
+  MAPVAR=(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
   const tod=MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
   RAIN=tod==='chuva';setVis(RAIN?19:30,RAIN?3:6);SIGHT=(RAIN?12.5:17)*(DIF().sight||1);BSPEED=3.3*(DIF().spd||1);thunderT=5+R()*6;lightning=0;thunderSnd=0;
-  RB=0;RBM=0;LADS=[];smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
+  CTF=null;RB=0;RBM=0;LADS=[];smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
   if(GM==='sf')genArena((R()*1e9)|0);else if(GM==='treino')genRange();else genMap((R()*1e9)|0);
   initGas();
   tracers=[];items=[];feed=[];parts=[];hurtDirs=[];grenades=[];booms=[];nums=[];medals=[];medalCur=null;
@@ -2476,8 +2596,9 @@ function startMatch(t){
     for(let k=0;k<24;k++)spawnItem();
     spawnVehicle();
     if(GM==='rei'){setupHill();faceObjective();}
+    if(GM==='ctf'){setupCTF();faceObjective();}
   }
-  itemT=2;matchT=GM==='sf'?420:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;
+  itemT=2;matchT=GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;
   VM.sw=1;VM.shells=[];VM.rec=0;VM.recV=0;VM.pump=0;VM.throwT=0;banner.time=0;msg.time=0;fadeT=0;shake=0;killMark=0;hitMark=0;
   RINGC=[pack(240,240,240)];for(let k=1;k<=Math.min(NT,4);k++)RINGC.push(pack(...hexRgb(TEAMS[k].color)));RINGT=RINGC;
   $('menu').style.display='none';$('pause').style.display='none';$('board').style.display='none';
@@ -2507,7 +2628,7 @@ function endMatch(){
     const tie=Math.floor(pts[ord[0]])===Math.floor(pts[ord[1]]);won=!tie&&win===player.team;
     matchXP+=100+(won?500:0)+Math.floor(pts[player.team]/5);
     lines=[tie?'Fim de partida — empate na liderança!':(won?'🏆 VITÓRIA! ':'Fim de partida — ')+TEAMS[win].name+' venceu.'];
-    ord.forEach((t,i)=>lines.push(`${i+1}º ${TEAMS[t].name}: ${Math.floor(pts[t])} pts`));
+    ord.forEach((t,i)=>lines.push(`${i+1}º ${TEAMS[t].name}: ${Math.floor(pts[t])} ${GM==='ctf'?'capturas':'pts'}`));
   }
   if(won&&GM!=='horda'&&GM!=='br')missionEvent(MODE==='sf'?'winsf':'winm');
   const before=levelOf(PROF.xp);
@@ -2517,7 +2638,7 @@ function endMatch(){
   PROF.xp+=matchXP;PROF.matches++;if(won)PROF.wins++;PROF.kills+=ST.kills;PROF.hs+=ST.hs;PROF.best=Math.max(PROF.best,ST.best);saveProf();
   const doneM=PROF.mis.filter(m=>m.done).map(m=>MDEF[m.id].txt);
   const after=levelOf(PROF.xp),acc=ST.shots?Math.min(100,Math.round(100*ST.hits/ST.shots)):0;
-  lines.push(`Você: ${ST.kills} abates · ${ST.deaths} quedas · ${ST.hs} na cabeça · precisão ${acc}% · melhor sequência ${ST.best}`+(GM==='morro'?` · ${ST.caps} bandeiras`:''));
+  lines.push(`Você: ${ST.kills} abates · ${ST.deaths} quedas · ${ST.hs} na cabeça · precisão ${acc}% · melhor sequência ${ST.best}`+(GM==='morro'||GM==='ctf'?` · ${ST.caps} bandeiras`:''));
   lines.push(`+${matchXP} XP · +${coins} 🪙`+(after.l>before.l?` · SUBIU PARA O NÍVEL ${after.l} (${after.rank})!`:''));
   if(doneM.length)lines.push('Missões cumpridas: '+doneM.join(' · '));
   refreshMissions();
@@ -2568,7 +2689,7 @@ function update(dt){
   updateSmokes(dt);
   updateDowned(dt);
   checkPickups();
-  if(GM==='morro')updateBocas(dt);else if(GM==='rei')updateHill(dt);
+  if(GM==='morro')updateBocas(dt);else if(GM==='rei')updateHill(dt);else if(GM==='ctf')updateCTF(dt);
   updateMortar(dt);updateHeli(dt);
   {const i=Math.floor(player.y)*W+Math.floor(player.x);INDOOR=!player.dead&&(T[i]===FL||T[i]===DR);}
   updateMedals(dt);
@@ -2947,12 +3068,14 @@ function drawCompass(){
   for(const b of bocas){const r=wrapA(Math.atan2(b.y-P_.y,b.x-P_.x)-P_.a);const cl=clamp(r,-half,half),x=cx+cl/half*cw/2;
     const big=b===obj,s=big?16:11;ctx.fillStyle=b.owner?TEAMS[b.owner].color:'#eee';ctx.fillRect(x-s/2,y+(h-s)/2,s,s);ctx.strokeStyle=big?'#fff':'#000';ctx.lineWidth=big?2:1;ctx.strokeRect(x-s/2,y+(h-s)/2,s,s);
     txt(String(b.k),x,y+h/2,big?11:9,'#000','center','middle');}
+  if(GM==='ctf'&&CTF){const g=ctfGuide();if(g&&g.known){const r=wrapA(Math.atan2(g.y-P_.y,g.x-P_.x)-P_.a),cl=clamp(r,-half,half),x=cx+cl/half*cw/2;ctx.fillStyle=g.col;ctx.fillRect(x-9,y+(h-18)/2,18,18);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x-9,y+(h-18)/2,18,18);txt('🚩',x,y+h/2,11,'#000','center','middle');}}
   ctx.restore();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(cx-5,y+h+1);ctx.lineTo(cx+5,y+h+1);ctx.lineTo(cx,y+h-5);ctx.closePath();ctx.fill();
   const tm=Math.max(0,Math.ceil(matchT));
   let line=`${Math.floor(tm/60)}:${String(tm%60).padStart(2,'0')}`;
   if(GM==='horda'){line=HORDE&&HORDE.flag?`Defenda a bandeira · ${Math.round(Math.hypot(HORDE.flag.x-P_.x,HORDE.flag.y-P_.y))} m`:'';}
   else if(GM==='rei'&&HILL){const b=HILL.b;line=`👑 Coroa: ${b.name} ${Math.round(Math.hypot(b.x-P_.x,b.y-P_.y))} m · ${b.owner?TEAMS[b.owner].short:'livre'}${b.contested?' (disputa)':''} · muda em ${Math.ceil(HILL.t)} s`;}
+  else if(GM==='ctf'&&CTF){const g=ctfGuide();line+=`  ·  🚩 ${CTF.caps[player.team]}/${CTF_GOAL}`+(g?`  ·  ${g.txt}`+(g.known?` ${Math.round(Math.hypot(g.x-P_.x,g.y-P_.y))} m`:''):'');}
   else if(TUT)line='';
   else if(GM==='treino'){const s=rangeStats();line=`${s.hs} na cabeça`+(s.rt?` · reação ${s.rt.toFixed(2)} s`:'')+' · pause para sair';}
   else if(obj)line+=`  ·  Bandeira ${obj.k} (${obj.name}) ${Math.round(Math.hypot(obj.x-P_.x,obj.y-P_.y))} m`;
@@ -3021,8 +3144,8 @@ function drawHUD(){
   if(introT>0){const n=Math.ceil(introT),f=introT-Math.floor(introT);
     ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,vh*0.22,vw,vh*0.44);
     txt(String(n),vw/2,vh*0.36,Math.round(54+f*30),'#fff','center','middle');
-    txt(GM==='br'?'⚡ SÓ UM FICA':TUT?'🎓 TUTORIAL':GM==='treino'?'MODO TREINO':GM==='horda'?'MODO HORDA':GM==='rei'?'👑 REI DO MORRO':`${TEAMS[player.team].name} · ${TEAMS[player.team].base}`,vw/2,vh*0.36+46,16,GM==='treino'?'#ffd166':GM==='horda'?'#c77dff':TEAMS[player.team].color,'center','middle');
-    txt(MODE==='sf'?`${TOD.name} · ${CLASSES[player.cls].name} · elimine as outras equipes · 3 vidas`:GM==='horda'?`${MAPS[MAPVAR].name} · defenda a bandeira contra as ondas`:GM==='br'?`${BR?BR.n:0} jogadores · todo mundo contra todo mundo · quem sobrar ganha`:TUT?'siga as instruções no alto da tela':GM==='treino'?'Estande de tiro · pegue armas nos suportes atrás de você':GM==='rei'?`${MAPS[MAPVAR].name} · fique na coroa para pontuar · 300 pontos vence`:`${MAPS[MAPVAR].name} · ${TOD.name} · tome as bandeiras dos outros grupos`,vw/2,vh*0.36+68,12,'#ddd','center','middle');}
+    txt(GM==='br'?'⚡ SÓ UM FICA':TUT?'🎓 TUTORIAL':GM==='treino'?'MODO TREINO':GM==='horda'?'MODO HORDA':GM==='rei'?'👑 REI DO MORRO':GM==='ctf'?'🚩 CAÇA-BANDEIRA':`${TEAMS[player.team].name} · ${TEAMS[player.team].base}`,vw/2,vh*0.36+46,16,GM==='treino'?'#ffd166':GM==='horda'?'#c77dff':TEAMS[player.team].color,'center','middle');
+    txt(MODE==='sf'?`${TOD.name} · ${CLASSES[player.cls].name} · elimine as outras equipes · 3 vidas`:GM==='ctf'?`ache a bandeira inimiga escondida nas casas · proteja a sua · ${CTF_GOAL} capturas vencem`:GM==='horda'?`${MAPS[MAPVAR].name} · defenda a bandeira contra as ondas`:GM==='br'?`${BR?BR.n:0} jogadores · todo mundo contra todo mundo · quem sobrar ganha`:TUT?'siga as instruções no alto da tela':GM==='treino'?'Estande de tiro · pegue armas nos suportes atrás de você':GM==='rei'?`${MAPS[MAPVAR].name} · fique na coroa para pontuar · 300 pontos vence`:`${MAPS[MAPVAR].name} · ${TOD.name} · tome as bandeiras dos outros grupos`,vw/2,vh*0.36+68,12,'#ddd','center','middle');}
   if(introT>0){
     const t1=isTouch?'Esquerda: andar (empurre até o fim para correr)  ·  Direita: mirar  ·  ATIRAR: segure e arraste':'W A S D anda · Shift corre · mouse mira · clique atira · botão direito MIRA · G granada · X troca arma · F função';
     txt(t1,vw/2,vh*0.36+90,12,'#fff','center','middle');}
@@ -3184,6 +3307,7 @@ function drawMap(){
   if(GAS.on){const [gx,gy]=tp(GAS.cx,GAS.cy);ctx.strokeStyle='#9ef01a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(gx,gy,GAS.r*s,0,TAU);ctx.stroke();
     if(GAS.el<GAS.t1){const [tx,ty]=tp(GAS.tcx,GAS.tcy);ctx.setLineDash([4,4]);ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(tx,ty,GAS.tr*s,0,TAU);ctx.stroke();ctx.setLineDash([]);}}
   for(const b of bocas){const [x,y]=tp(b.x,b.y);ctx.fillStyle=b.owner?TEAMS[b.owner].color:'#fff';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.strokeRect(x-6,y-6,12,12);txt(String(b.k),x,y,9,'#000','center','middle');}
+  if(CTF)for(const f of CTF.flags){if(!f)continue;if(!(f.team===player.team||CTF.found[player.team][f.team]||f.state!=='home'))continue;const [x,y]=tp(f.x,f.y);ctx.fillStyle=TEAMS[f.team].color;ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x-6,y-6,12,12);txt('🚩',x,y,9,'#000','center','middle');}
   for(const e of bots){if(e.dead||e.under)continue;if(e.team!==player.team&&!(e.spot[player.team]>0))continue;const [x,y]=tp(e.x,e.y);
     ctx.fillStyle=TEAMS[e.team].color;ctx.beginPath();ctx.arc(x,y,e.team===player.team?2.5:3.2,0,TAU);ctx.fill();if(e.team!==player.team){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();}}
   if(HELI){const [x,y]=tp(HELI.x,HELI.y);txt('🚁',x,y,13,'#fff','center','middle');}
@@ -3290,7 +3414,7 @@ function showBoard(){
     tb+=`<tr class="${e.isP?'me':''}${e===mvp?' mvp':''}"><td>${i+1}</td><td>${e===mvp?'⭐ ':''}${e.isP?'Você':e.name}</td><td><span class="dot" style="background:${TEAMS[e.team].color}"></span>${TEAMS[e.team].short}</td><td class="n">${e.kills}</td><td class="n">${e.deaths}</td>${sfm?`<td class="n">${Math.max(0,e.lives)}</td>`:''}</tr>`;}
   tb+='</table>';
   const title=GM==='horda'?'FIM DA HORDA':br?(RES.won?'🏆 SÓ VOCÊ FICOU!':`${myPos}º LUGAR`):RES.won?'🏆 VITÓRIA!':'FIM DE PARTIDA';
-  const sub=br?`Só Um Fica · ${MAPS[MAPVAR].name} · ${BR.n} jogadores`:`${GM==='horda'?'Horda':GM==='rei'?'Rei do Morro':sfm?'Forças Especiais':'Guerra no Morro'}${MODE!=='sf'?' · '+MAPS[MAPVAR].name:''} · você ficou em ${myPos}º de ${list.length}`;
+  const sub=br?`Só Um Fica · ${MAPS[MAPVAR].name} · ${BR.n} jogadores`:`${GM==='horda'?'Horda':GM==='rei'?'Rei do Morro':GM==='ctf'?'Caça-Bandeira':sfm?'Forças Especiais':'Guerra no Morro'}${MODE!=='sf'?' · '+MAPS[MAPVAR].name:''} · você ficou em ${myPos}º de ${list.length}`;
   const xp=RES.lines.slice(0,4).map(l=>l.replace(/</g,'&lt;')).join('\n')+(UNLOCKS.length?'\n🔓 Liberado: '+UNLOCKS.join(', '):'');
   $('bw').innerHTML=`<div class="bl">${tb}</div><div class="br"><h2 style="color:${RES.won?'#57cc99':'#ffb703'}">${title}</h2><div class="sub">${sub}</div>`+
     (mvp?`<div class="mvpbox">⭐ <span>DESTAQUE<br><b style="color:${TEAMS[mvp.team].color}">${mvp.isP?'Você':mvp.name}</b> · ${mvp.kills} abates</span></div>`:'')+
@@ -3972,13 +4096,14 @@ function goFull(){
   try{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){const p=rq.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}}catch(e){}
 }
-const MODES=[['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
+const MODES=[['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['ctf','🚩','Caça-Bandeira','esconda · roube'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
 const CLS_IC={assalto:'🔫',atirador:'🔭',invasor:'🛡️'},SF_FLAG=['','🇧🇷','🇺🇸','🇬🇧','🇫🇷'];
 const HELP=[
  {ic:'🎮',t:'Controles no celular',p:['<b>Dedo esquerdo</b> anda; empurre até o fim para <b>correr</b>. <b>Dedo direito</b> arrasta para mirar.','<b>ATIRAR</b> atira (dá para arrastar o botão para mirar). <b>MIRAR</b> dá zoom. Granada joga para onde você olha. <b>FUNÇÃO</b> usa a habilidade do grupo.','<b>AGACHAR</b>: tiro mais certo e mais difícil de ver. Correndo, vira um <b>carrinho</b> (deslize). Toque na munição para trocar de arma.']},
  {ic:'⌨️',t:'Controles no computador',p:['W A S D anda · Shift corre · mouse gira · clique atira · botão direito mira.','G granada · F função · X troca arma · R recarrega · C agacha · M mapa · P pausa.']},
  {ic:'⚡',t:'Só Um Fica',p:['Todo mundo contra todo mundo — até 100 jogadores (escolha quantos em ⚙️ → Jogo). Quem sobrar por último ganha.','O gás vai fechando o mapa: fique dentro do círculo verde. Pegue armas no chão e acompanhe quantos restam no alto da tela.']},
  {ic:'🏚️',t:'Guerra no Morro',p:['Fique sozinho perto de uma bandeira por 4 s para tomar. Bandeiras dão pontos por segundo e cada abate dá 3.','Ganha quem chega a 500 pontos ou está na frente no fim. O <b>caveirão</b> da PM patrulha as avenidas: granada derruba ele.']},
+ {ic:'🚩',t:'Caça-Bandeira',p:['Cada equipe tem <b>uma bandeira escondida dentro de uma casa ou prédio</b> perto da sua base. Você sabe onde fica a sua; a dos outros você tem que <b>caçar</b>.','No alto da tela aparece <b>Gelado, Frio, Morno, Quente…</b> conforme você chega perto da bandeira inimiga. Entre nas casas e procure.','Encoste na bandeira inimiga para pegar e <b>leve até a SUA bandeira</b> para capturar. Quem leva fica um pouco mais lento e todos veem a bandeira nas costas dele.','Se o ladrão cair, a bandeira fica no chão: pegue de volta ou, se for a sua, encoste para devolver. Sem ninguém, ela volta sozinha em 22 s. <b>Vence quem fizer 3 capturas</b> (ou mais, em 7 min).','Dica: <b>suba nas lajes</b> pelas escadas dos prédios para vigiar a sua bandeira de cima.']},
  {ic:'👑',t:'Rei do Morro',p:['Só uma bandeira vale: a <b>coroa</b>. Fique nela sem inimigo por perto para somar pontos.','A coroa troca de lugar a cada 45 s (siga a bússola). Ganha quem chegar a 300 pontos.']},
  {ic:'🎖️',t:'Forças Especiais',p:['BOPE, SEALs, SAS e GIGN, 3 contra 3. Cada um tem 3 vidas; ganha a última equipe de pé.','A zona de gás fecha: fique dentro do círculo. Com um colega de pé, você cai em vez de morrer e ele pode te levantar.']},
  {ic:'🛡️',t:'Horda',p:['Você e dois aliados defendem a bandeira. Cada onda traz mais invasores; a cada 5 vem um chefão.','Acaba se os invasores ficarem 12 s sozinhos na bandeira ou se todos caírem. No intervalo todo mundo volta.']},
@@ -4162,7 +4287,7 @@ requestAnimationFrame(frame);
 window.__guerra={PROF,checkDaily,openPop,startTutorial,get TUT(){return TUT;},openEditor,showTitle,startWithLoading,playerSet,DC,get BR(){return BR;},get HILL(){return HILL;},get HELI(){return HELI;},get MORT(){return MORT;},callMortar,callHeli,toggleCrouch,knife,moveHill,musRender,get HORDE(){return HORDE;},get TRN(){return TRN;},get VEH(){return VEH;},get MUS(){return MUS;},get KC(){return KC;},get LASTKILL(){return LASTKILL;},get GM(){return GM;},get CAM(){return CAM;},breakTile,crHp,spawnHordeEnemy,startWave,damageVehicle,radio,showBoard,musStart,musStinger,giveAtt,magOf,MAPS,startMatch,update,draw,endMatch,useAbility,setPause,throwGrenade,toggleAds,weaponButton,playerGrenade,spawnSupply,applyTOD,
   get supply(){return supply;},get deathInfo(){return deathInfo;},refreshMissions,missionEvent,MDEF,get GAS(){return GAS;},get smokes(){return smokes;},get elimOrder(){return elimOrder;},get MODE(){return MODE;},CFG,genArena,aliveTeams,get grenades(){return grenades;},get ST(){return ST;},get introT(){return introT;},set introT(v){introT=v;},get medalCur(){return medalCur;},get nums(){return nums;},get booms(){return booms;},get endT(){return endT;},get matchT(){return matchT;},set matchT(v){matchT=v;},get PROF(){return PROF;},
   get state(){return state;},get player(){return player;},get bots(){return bots;},get bocas(){return bocas;},get tracers(){return tracers;},get items(){return items;},get pts(){return pts;},
-  get LADS(){return LADS;},get RB(){return RB;},get RS(){return RS;},set RS(v){RS=v;allocRender();},T,W,H,BID,FL,DR,WL,REACH,get FREE(){return FREE;},renderWorld,setCam,get touches(){return touches;},get fireHeld(){return fireHeld;},get joy(){return joy;}};
+  get LADS(){return LADS;},get CTF(){return CTF;},get RB(){return RB;},get RS(){return RS;},set RS(v){RS=v;allocRender();},T,W,H,BID,FL,DR,WL,REACH,get FREE(){return FREE;},renderWorld,setCam,get touches(){return touches;},get fireHeld(){return fireHeld;},get joy(){return joy;}};
 })();
 </script>
 </body>
