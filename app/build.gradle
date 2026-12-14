@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'br.jogo.guerranomorro'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.jogo.guerranomorro'
+        minSdk 24
+        targetSdk 34
+        versionCode 71
+        versionName '7.1'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Assina com a chave de teste para o APK de "release" já instalar direto no celular.
+            // Para publicar na Play Store, troque por uma chave sua (veja o LEIA-ME).
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

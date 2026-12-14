@@ -1,0 +1,65 @@
+GUERRA NO MORRO — versão final 7.1 — como gerar o APK
+======================================================
+
+O jogo inteiro está em app/src/main/assets/index.html.
+Este projeto é um app Android simples que abre esse arquivo em tela
+cheia, deitado, com vibração, voz do rádio (fala do próprio Android)
+e o botão "voltar" do celular funcionando:
+  - na partida, o "voltar" pausa e despausa;
+  - no menu, volta para a capa;
+  - na capa, fecha o app.
+Funciona sem internet.
+
+
+CAMINHO 1 — sem instalar nada no computador (GitHub, na nuvem)
+--------------------------------------------------------------
+1. Crie uma conta grátis em github.com e um repositório novo
+   (pode ser privado).
+2. Envie TODO o conteúdo desta pasta para o repositório
+   (botão "Add file" > "Upload files" e arraste as pastas e arquivos,
+   inclusive a pasta .github).
+   Atenção: alguns computadores escondem pastas que começam com ponto.
+   Se a pasta .github não subir, faça assim no site do GitHub:
+   "Add file" > "Create new file", digite o nome
+   .github/workflows/gerar-apk.yml
+   e cole dentro o conteúdo do arquivo COPIA-gerar-apk.yml.txt.
+3. Abra a aba "Actions" do repositório. O processo "Gerar APK" começa
+   sozinho e leva uns 5 minutos.
+   Se não começar, clique em "Gerar APK" > "Run workflow".
+4. Quando ficar verde, clique nele e, em "Artifacts", baixe
+   "GuerraNoMorro-APK". Dentro do zip está o app-release.apk.
+5. Passe o APK para o celular e abra. O Android vai pedir para
+   permitir "instalar apps desconhecidos": permita e instale.
+
+
+CAMINHO 2 — no computador, com o Android Studio
+-----------------------------------------------
+1. Instale o Android Studio (developer.android.com/studio).
+2. "Open" e escolha esta pasta (GuerraNoMorro-Android).
+   Espere ele baixar o que precisa (barra embaixo).
+3. Menu Build > Build App Bundle(s) / APK(s) > Build APK(s).
+4. Clique em "locate" no aviso que aparece. O APK fica em
+   app/build/outputs/apk/.
+   Ou ligue o celular no cabo (com Depuração USB ativa) e aperte ▶
+   para instalar direto.
+
+
+ATUALIZAR O JOGO NO APK
+-----------------------
+Troque o arquivo app/src/main/assets/index.html pelo novo e gere o
+APK de novo. Antes, aumente o versionCode no app/build.gradle
+(ex.: 71 para 72), senão o celular não aceita instalar por cima.
+
+
+PUBLICAR NA PLAY STORE (opcional, mais para frente)
+---------------------------------------------------
+O APK sai assinado com a chave de teste do Android: serve para
+instalar no seu celular e mandar para os amigos. Para a Play Store,
+é preciso criar uma chave sua no Android Studio
+(Build > Generate Signed App Bundle) e gerar um .aab.
+
+
+VERSÃO EM HTML
+--------------
+O mesmo index.html também roda sozinho: é só abrir no navegador do
+celular ou do computador. O progresso fica salvo no próprio navegador.
