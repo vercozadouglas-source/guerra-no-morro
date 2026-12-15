@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0806">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Guerra no Morro — 9.0</title>
+<title>Guerra no Morro — 9.1</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <canvas id="c"></canvas>
 <div id="menu" class="ov" style="display:none">
  <div class="mw">
-  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.0</em></div><div id="prof" class="prof"></div>
+  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.1</em></div><div id="prof" class="prof"></div>
    <button class="ib" id="bTeam" aria-label="Meu time">👥</button><button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
   <div class="row" id="modes"></div>
   <div class="row sm" id="sub"></div>
@@ -242,7 +242,7 @@ Pequenos|Small|Petits
 Som|Sound|Son
 Só Um Fica · todo mundo contra todo mundo|Last One Standing · free for all|Dernier debout · chacun pour soi
 Visual|Visual|Visuel
-tiroteio em primeira pessoa · versão definitiva 9.0|first-person shooter · definitive version 9.0|jeu de tir à la première personne · version définitive 9.0
+tiroteio em primeira pessoa · versão definitiva 9.1|first-person shooter · definitive version 9.1|jeu de tir à la première personne · version définitive 9.1
 todos os modos|all modes|tous les modes
 Mira para cima e para baixo|Aim up and down|Viser vers le haut et le bas
 Padrão|Default|Par défaut
@@ -498,7 +498,7 @@ BLOCK[WL]=BLOCK[SEA]=BLOCK[CR]=BLOCK[RK]=BLOCK[CT]=BLOCK[BA]=1;   // não dá pa
 OPAQ[WL]=OPAQ[CR]=OPAQ[RK]=OPAQ[CT]=OPAQ[BA]=1;                 // bloqueia visão e tiro
 let EYE=1.6,EYEP=1.6;const CEIL=2.6,DOORH=2.2,CRH=1.9,RKH=11,FLOORH=2.6;
 const T=new Uint8Array(N),BID=new Uint16Array(N),ZN=new Uint8Array(N),FTI=new Uint8Array(N),WTI=new Uint8Array(N),RING=new Uint8Array(N),REACH=new Uint8Array(N);
-const MAXB=2048,BH=new Float32Array(MAXB),BST=new Uint8Array(MAXB),BX0=new Int16Array(MAXB),BY0=new Int16Array(MAXB),BX1=new Int16Array(MAXB),BY1=new Int16Array(MAXB);
+const MAXB=2048,BH=new Float32Array(MAXB),BF=new Uint8Array(MAXB),BST=new Uint8Array(MAXB),BX0=new Int16Array(MAXB),BY0=new Int16Array(MAXB),BX1=new Int16Array(MAXB),BY1=new Int16Array(MAXB);
 let bcount=0;
 const inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const idx=(x,y)=>y*W+x;
@@ -530,85 +530,126 @@ const STYLE_MINI=['#b5643b','#d98aa0','#7fa7cf','#86c29a','#e6c65a','#e8e4da','#
 let bocas=[],MH=[],FREE=[],DECOR=[],LAMPS=[];
 // ---- escadas INTERNAS contínuas: uma rampa de degraus dentro do prédio que leva até a laje, sem corte de tela ----
 // STR[i] = índice+1 da escada no bloco; a altura do degrau sai da posição ao longo da escada
-let STAIRS=[],RB=0,RZV=0,SWB=0,RBM=0,FURNS=[];const PARAH=1.0;const STR=new Uint16Array(N),FURN=new Uint8Array(N),STAP=new Uint8Array(N);
+// ---- andares: cada prédio tem BF andares com laje a cada 2,6 m; a laje de cima é o teto do último andar e vira a cobertura ----
+// STAIRS = peças da escada (uma por bloco); FLIGHTS = lances (um por andar, com patamar em cima); HM[i] bit j = vão na laje j
+let STAIRS=[],FLIGHTS=[],UPPER=[],RB=0,RZV=0,FURNS=[];const PARAH=1.0;
+const STR=new Uint16Array(N),FURN=new Uint8Array(N),STAP=new Uint8Array(N),HM=new Uint8Array(N);
+const Lz=(b,j)=>j>=BF[b]?BH[b]:j*FLOORH;
+const lvOf=z=>Math.max(0,Math.min(3,Math.round((z||0)/FLOORH)));
 function stairS(S,x,y){return S.dx>0?x-S.sx:S.dx<0?S.sx+1-x:S.dy>0?y-S.sy:S.sy+1-y;}
 function stairZ(S,x,y){return S.z0+S.m*clamp(stairS(S,x,y),0,1);}
-// anel de blocos colados nas paredes por dentro, em volta do cômodo
 function ringOf(x0,y0,x1,y1){const r=[];for(let x=x0;x<=x1;x++)r.push([x,y0]);for(let y=y0+1;y<=y1;y++)r.push([x1,y]);for(let x=x1-1;x>=x0;x--)r.push([x,y1]);for(let y=y1-1;y>y0;y--)r.push([x0,y]);return r;}
+// tenta montar F lances em volta do cômodo, colados na parede; devolve null se não couber
+function tryStairs(id,ring,st,dir,F,slope){
+  const n=ring.length,Rg=k=>ring[(((st+k*dir)%n)+n)%n],top=F*FLOORH+0.35,used=new Set();
+  const ok=c=>T[idx(c[0],c[1])]===FL&&BID[idx(c[0],c[1])]===id&&!nearDoor(c[0],c[1])&&!STR[idx(c[0],c[1])]&&!used.has(c[0]+','+c[1]);
+  const bottom=Rg(0);if(!ok(bottom))return null;used.add(bottom[0]+','+bottom[1]);
+  const entries=[],flights=[];let k=1,z=0,prevLand=bottom;
+  for(let f=0;f<F;f++){
+    const rise=(f===F-1?top:(f+1)*FLOORH)-f*FLOORH,need=Math.max(2,Math.ceil(rise/slope)),m=rise/need,tiles=[];let sN=0;
+    while(sN<need){
+      if(k>=n-1)return null;
+      const p=Rg(k-1),c=Rg(k),q=Rg(k+1);if(!ok(c))return null;
+      const ix=c[0]-p[0],iy=c[1]-p[1],ox=q[0]-c[0],oy=q[1]-c[1],straight=ix===ox&&iy===oy;
+      entries.push({sx:c[0],sy:c[1],dx:ix,dy:iy,z0:z,m:straight?m:0,b:id,L0:f,fl:f*FLOORH,fi:f});
+      tiles.push(c);used.add(c[0]+','+c[1]);if(straight){z+=m;sN++;}k++;
+    }
+    if(k>=n-1)return null;const land=Rg(k);if(!ok(land))return null;used.add(land[0]+','+land[1]);k++;
+    z=f+1<F?(f+1)*FLOORH:top;
+    flights.push({b:id,from:f,to:f+1,tiles,bot:prevLand,topx:land,roof:f===F-1});prevLand=land;
+  }
+  return {entries,flights};
+}
 function placeStairs(){
-  STAIRS=[];STR.fill(0);STAP.fill(0);
+  STAIRS=[];FLIGHTS=[];STR.fill(0);STAP.fill(0);HM.fill(0);
   for(let id=1;id<=bcount;id++){
     if(BX0[id]<0)continue;
-    const ix0=BX0[id]+1,iy0=BY0[id]+1,ix1=BX1[id]-1,iy1=BY1[id]-1,iw=ix1-ix0+1,ih=iy1-iy0+1;
-    if(iw<3||ih<3)continue;
-    const ring=ringOf(ix0,iy0,ix1,iy1),n=ring.length,h=BH[id];
-    for(let tries=0;tries<24;tries++){
-      const slope=tries<10?0.85:tries<18?1.15:1.5,need=Math.max(2,Math.ceil(h/slope));
-      const st=(rnd()*n)|0,dir=rnd()<0.5?1:-1,R_=k=>ring[(((st+k*dir)%n)+n)%n];
-      const arc=[R_(0)];let k=1,str=0;const kinds=[];
-      while(str<need&&k<n-3){
-        const p=R_(k-1),c=R_(k),q=R_(k+1),ix=c[0]-p[0],iy=c[1]-p[1],ox=q[0]-c[0],oy=q[1]-c[1];
-        const straight=ix===ox&&iy===oy;
-        // o último degrau tem que ser reto (a saída fica no mesmo sentido)
-        arc.push(c);kinds.push({dx:ix,dy:iy,straight});if(straight)str++;k++;
-      }
-      if(str<need)continue;
-      if(arc.some(([x,y])=>T[idx(x,y)]!==FL||BID[idx(x,y)]!==id||nearDoor(x,y)||STR[idx(x,y)]))continue;
-      const base=STAIRS.length,m=h/need;let z=0;
-      for(let j=1;j<arc.length;j++){const K=kinds[j-1],[x,y]=arc[j];
-        const S={sx:x,sy:y,dx:K.dx,dy:K.dy,z0:z,m:K.straight?m:0,b:id,start:j===1};if(K.straight)z+=m;
-        STAIRS.push(S);STR[idx(x,y)]=STAIRS.length;}
-      if(!bldOpen(id,ix0,iy0,ix1,iy1)){for(let j=1;j<arc.length;j++)STR[idx(arc[j][0],arc[j][1])]=0;STAIRS.length=base;continue;}
-      STAP[idx(arc[0][0],arc[0][1])]=1;
-      break;
+    const ix0=BX0[id]+1,iy0=BY0[id]+1,ix1=BX1[id]-1,iy1=BY1[id]-1;
+    if(ix1-ix0<2||iy1-iy0<2)continue;
+    const ring=ringOf(ix0,iy0,ix1,iy1),n=ring.length,F0=BF[id];let res=null,Fok=0;
+    // tenta todos os andares; se não couber, o prédio perde andares até a escada caber
+    for(let F=F0;F>=1&&!res;F--)for(let tries=0;tries<36&&!res;tries++){
+      const slope=tries<12?0.85:tries<24?1.15:1.5;
+      res=tryStairs(id,ring,(rnd()*n)|0,rnd()<0.5?1:-1,F,slope);if(res)Fok=F;
     }
+    if(!res)continue;
+    if(Fok!==F0){BF[id]=Fok;BH[id]=Fok*FLOORH+0.35;}
+    const base=STAIRS.length,fb=FLIGHTS.length;
+    for(const e of res.entries){STAIRS.push(e);STR[idx(e.sx,e.sy)]=STAIRS.length;}
+    for(const fl of res.flights){
+      fl.idx=FLIGHTS.length;for(const c of fl.tiles)HM[idx(c[0],c[1])]|=1<<fl.to;
+      STAP[idx(fl.bot[0],fl.bot[1])]=1;STAP[idx(fl.topx[0],fl.topx[1])]=1;
+      fl.ti=fl.tiles.map(c=>idx(c[0],c[1]));fl.bi=idx(fl.bot[0],fl.bot[1]);fl.xi=idx(fl.topx[0],fl.topx[1]);
+      FLIGHTS.push(fl);
+    }
+    for(let k=base;k<STAIRS.length;k++)STAIRS[k].fi=fb+STAIRS[k].fi;
   }
-  // tira a caixa d'água que caiu em cima do vão da escada e os degraus da lista de lugares livres
-  DECOR=DECOR.filter(o=>!(o.z0>0&&STR[idx(Math.floor(o.x),Math.floor(o.y))]));
-  FREE=FREE.filter(i=>!STR[i]);
+  // a caixa d'água acompanha a altura nova do prédio e não fica em cima do vão
+  for(const o of DECOR)if(o.tankB){o.z0=BH[o.tankB];}
+  DECOR=DECOR.filter(o=>!(o.tankB&&HM[idx(Math.floor(o.x),Math.floor(o.y))]));
 }
 const stairAt=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y);if(!inB(ix,iy))return null;const k=STR[iy*W+ix];return k?STAIRS[k-1]:null;};
-
-// ---- móveis: encostados nas paredes, sem fechar passagem (confere com uma inundação dentro do prédio) ----
-const FURN_HOME=[['fSofa',0.85],['fTV',1.0],['fTable',0.85],['fBed',0.62],['fFridge',1.75],['fPlant',1.0],['fStove',0.9],['fShelf',1.8],['fCrates',0.95]];
-const FURN_OFF=[['fDesk',1.0],['fShelf',1.8],['fPlant',1.0],['fTable',0.85],['fCrates',0.95],['fFridge',1.75],['fSofa',0.85]];
-function bldOpen(id,x0,y0,x1,y1){
-  // todo piso livre do prédio tem que continuar ligado à porta
-  let start=-1,total=0;
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(T[i]===FL&&!FURN[i]&&!STR[i]){total++;if(start<0&&nearDoor(x,y))start=i;}}
-  if(start<0)return true;
+// o piso de baixo (laje j) existe nesse tile? (o vão da escada não tem)
+const slabSolid=(i,j)=>j===0||!((HM[i]>>j)&1);
+// em que altura se pisa nesse ponto, para quem está a altura cz (ou -1 se não dá para ir)
+function surfAt(x,y,cz){
+  const ix=Math.floor(x),iy=Math.floor(y);if(!inB(ix,iy))return -1;
+  const i=iy*W+ix,b=BID[i];
+  if(!b||T[i]!==FL)return cz<0.52?0:-1;
+  const Fn=BF[b];let best=-1,bd=0.52;
+  let hz=-1;   // quem pisa na escada pisa no degrau; as lajes que ficam por baixo do degrau não contam
+  if(STR[i]){const S=STAIRS[STR[i]-1],z=stairZ(S,x,y),d=Math.abs(z-cz);if(d<bd){bd=d;best=hz=z;}}
+  for(let j=0;j<=Fn;j++){if(!slabSolid(i,j))continue;const h=j===Fn?BH[b]:j*FLOORH;if(h<hz-0.001)continue;const d=Math.abs(h-cz);if(d<bd){bd=d;best=h;}}
+  return best;
+}
+// vê se o tile está livre num andar (sem móvel nem escada)
+function floorFree(b,i,L){
+  if(T[i]!==FL||BID[i]!==b||((FURN[i]>>L)&1))return false;
+  if(STR[i]){const S=STAIRS[STR[i]-1];if(S.L0===L||S.L0+1===L)return false;}
+  return true;
+}
+function bldOpen(b,L){
+  const x0=BX0[b]+1,y0=BY0[b]+1,x1=BX1[b]-1,y1=BY1[b]-1;let start=-1,total=0;
+  if(L===0){for(let y=y0;y<=y1&&start<0;y++)for(let x=x0;x<=x1;x++)if(nearDoor(x,y)&&floorFree(b,idx(x,y),0)){start=idx(x,y);break;}}
+  else{const fl=FLIGHTS.find(f=>f.b===b&&f.to===L);if(fl)start=fl.xi;}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(floorFree(b,idx(x,y),L))total++;
+  if(start<0||!floorFree(b,start,L))return true;
   const seen=new Set([start]),q=[start];
-  while(q.length){const c=q.pop(),cx=c%W,cy=(c/W)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<x0||ny<y0||nx>x1||ny>y1)continue;const n=idx(nx,ny);if(seen.has(n)||T[n]!==FL||FURN[n]||STR[n])continue;seen.add(n);q.push(n);}}
+  while(q.length){const c=q.pop(),cx=c%W,cy=(c/W)|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<x0||ny<y0||nx>x1||ny>y1)continue;const n=idx(nx,ny);if(seen.has(n)||!floorFree(b,n,L))continue;seen.add(n);q.push(n);}}
   return seen.size===total;
 }
+// ---- móveis: encostados nas paredes, em todos os andares, sem fechar passagem ----
+const FURN_HOME=[['fSofa',0.85],['fTV',1.0],['fTable',0.85],['fBed',0.62],['fFridge',1.75],['fPlant',1.0],['fStove',0.9],['fShelf',1.8],['fCrates',0.95]];
+const FURN_OFF=[['fDesk',1.0],['fShelf',1.8],['fPlant',1.0],['fTable',0.85],['fCrates',0.95],['fFridge',1.75],['fSofa',0.85]];
 function furnish(){
-  FURN.fill(0);FURNS=[];
+  FURN.fill(0);FURNS=[];UPPER=[];
   for(let id=1;id<=bcount;id++){
     if(BX0[id]<0)continue;
     const x0=BX0[id]+1,y0=BY0[id]+1,x1=BX1[id]-1,y1=BY1[id]-1,iw=x1-x0+1,ih=y1-y0+1,area=iw*ih;
     if(area<4)continue;
     const home=BST[id]<=4,set=home?FURN_HOME:FURN_OFF;
-    const want=Math.min(6,Math.max(1,Math.floor(area/3.5)));
-    const cand=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(T[i]!==FL||STR[i]||STAP[i]||nearDoor(x,y))continue;
-      if(x===x0||x===x1||y===y0||y===y1)cand.push(i);}
-    const used=new Set();let n=0;
-    for(let k=0;k<cand.length*2&&n<want;k++){
-      const i=cand[(rnd()*cand.length)|0];if(FURN[i])continue;
-      FURN[i]=1;if(!bldOpen(id,x0,y0,x1,y1)){FURN[i]=0;continue;}
-      let pick=set[(rnd()*set.length)|0];for(let g=0;g<4&&used.has(pick[0]);g++)pick=set[(rnd()*set.length)|0];used.add(pick[0]);
-      const x=i%W,y=(i/W)|0;
-      // encosta um pouco na parede
-      const ox=(x===x0?-0.12:x===x1?0.12:0),oy=(y===y0?-0.12:y===y1?0.12:0);
-      FURNS.push({x:x+.5+ox,y:y+.5+oy,z0:0,tex:SP[pick[0]],wz:pick[1],b:id});n++;
+    for(let L=0;L<BF[id];L++){
+      const want=Math.min(6,Math.max(1,Math.floor(area/3.5))),cand=[];
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(!floorFree(id,i,L)||STAP[i]||nearDoor(x,y))continue;if(x===x0||x===x1||y===y0||y===y1)cand.push(i);}
+      const used=new Set();let n=0;
+      for(let k=0;k<cand.length*2&&n<want;k++){
+        const i=cand[(rnd()*cand.length)|0];if((FURN[i]>>L)&1)continue;
+        FURN[i]|=1<<L;if(!bldOpen(id,L)){FURN[i]&=~(1<<L);continue;}
+        let pick=set[(rnd()*set.length)|0];for(let g=0;g<4&&used.has(pick[0]);g++)pick=set[(rnd()*set.length)|0];used.add(pick[0]);
+        const x=i%W,y=(i/W)|0,ox=(x===x0?-0.12:x===x1?0.12:0),oy=(y===y0?-0.12:y===y1?0.12:0);
+        FURNS.push({x:x+.5+ox,y:y+.5+oy,z0:L*FLOORH,tex:SP[pick[0]],wz:pick[1],b:id,lv:L});n++;
+      }
+      // lugares para itens nos andares de cima (fora de escada, patamar e móvel)
+      if(L>0)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(floorFree(id,i,L)&&!STAP[i]&&!HM[i])UPPER.push({i,L,b:id});}
     }
   }
-  FREE=FREE.filter(i=>!FURN[i]);
+  FREE=FREE.filter(i=>!((FURN[i]&1)||(STR[i]&&STAIRS[STR[i]-1].L0===0)));
 }
 
 function placeBuilding(ox,oy,w,h,floors,style){
   if(bcount>=MAXB-2) return;
   for(let y=oy;y<oy+h;y++)for(let x=ox;x<ox+w;x++) if(!inB(x,y)||T[idx(x,y)]===RK) return;
-  const id=++bcount;BH[id]=floors*FLOORH+0.35;BST[id]=style;BX0[id]=ox;BY0[id]=oy;BX1[id]=ox+w-1;BY1[id]=oy+h-1;
+  const id=++bcount;BF[id]=floors;BH[id]=floors*FLOORH+0.35;BST[id]=style;BX0[id]=ox;BY0[id]=oy;BX1[id]=ox+w-1;BY1[id]=oy+h-1;
   for(let y=oy;y<oy+h;y++)for(let x=ox;x<ox+w;x++){const i=idx(x,y);BID[i]=id;T[i]=(x===ox||x===ox+w-1||y===oy||y===oy+h-1)?WL:FL;}
   const c=[[ox+(w>>1),oy],[ox+(w>>1),oy+h-1],[ox,oy+(h>>1)],[ox+w-1,oy+(h>>1)]][(rnd()*4)|0];
   T[idx(c[0],c[1])]=DR;
@@ -760,10 +801,10 @@ function genMap(seed){
     if(BX0[id]<0)continue;
     if(BST[id]<=5&&rnd()<0.5){
       const cx=(BX0[id]+BX1[id]+1)/2,cy=(BY0[id]+BY1[id]+1)/2;
-      DECOR.push({x:cx+(rnd()-.5)*0.8,y:cy+(rnd()-.5)*0.8,z0:BH[id],tex:SP.tank,wz:1.1});
+      DECOR.push({x:cx+(rnd()-.5)*0.8,y:cy+(rnd()-.5)*0.8,z0:BH[id],tex:SP.tank,wz:1.1,tankB:id});
     }
   }
-  placeStairs();furnish();
+  placeStairs();furnish();buildFAdj();
   addLamps();
   applyMapVariant();
   initCrHp();
@@ -881,7 +922,7 @@ function rectFree(x0,y0,w,h,m){
   for(let k=1;k<=4;k++){const s=TEAMS_SF[k].spawn;if(Math.hypot(s[0]-(x0+w/2),s[1]-(y0+h/2))<Math.max(w,h)/2+5)return false;}
   return true;
 }
-function genArena(seed){STAIRS=[];STR.fill(0);FURN.fill(0);FURNS=[];STAP.fill(0);
+function genArena(seed){FADJ.clear();STAIRS=[];FLIGHTS=[];UPPER=[];STR.fill(0);FURN.fill(0);FURNS=[];STAP.fill(0);HM.fill(0);
   rnd=mulberry(seed);bcount=0;
   T.fill(RK);BID.fill(0);ZN.fill(0);RING.fill(0);REACH.fill(0);WTI.fill(0);
   BH[0]=4.2;BST[0]=6;
@@ -921,7 +962,7 @@ function genArena(seed){STAIRS=[];STR.fill(0);FURN.fill(0);FURNS=[];STAP.fill(0)
   buildMini();
 }
 const RX0=4,RY0=4,RX1=62,RY1=50;
-function genRange(){STAIRS=[];STR.fill(0);FURN.fill(0);FURNS=[];STAP.fill(0);
+function genRange(){FADJ.clear();STAIRS=[];FLIGHTS=[];UPPER=[];STR.fill(0);FURN.fill(0);FURNS=[];STAP.fill(0);HM.fill(0);
   rnd=mulberry(4242);bcount=0;
   T.fill(RK);BID.fill(0);ZN.fill(0);RING.fill(0);REACH.fill(0);WTI.fill(0);
   BH[0]=4.2;BST[0]=6;
@@ -1423,30 +1464,15 @@ function ceilSpan(x,dA,dB,clipTop,px,py,rdx,rdy){
 }
 // degraus: plano inclinado dentro do bloco da escada (topo com piso/espelho) + a lateral maciça por baixo
 const ST_TR=[0,0],ST_RI=[0,0];
-function swCeil(x,dMax,hh,clipTop,px,py,rdx,rdy){
-  if(hh<=EYE+0.02)return;
-  const k=(hh-EYE)*FOC,yB=Math.min(clipTop,RH,Math.ceil(HZ-0.5));
-  let p=0*RW+x;
-  for(let y=0;y<yB;y++,p+=RW){
-    if(cov[y])continue;
-    const d=k/(HZ-y-0.5);if(d>dMax+0.01)continue;
-    const wx=px+rdx*d,wy=py+rdy*d,ix=Math.floor(wx),iy=Math.floor(wy);
-    if(inB(ix,iy)&&STR[iy*W+ix])continue;   // buraco da escada: aparece o céu
-    cov[y]=1;
-    const c=CEILT[(((wy-iy)*32)|0)*32+(((wx-ix)*32)|0)];
-    let r=((c&255)*140)>>8,g=(((c>>8)&255)*140)>>8,b=(((c>>16)&255)*140)>>8;
-    const f=d<=FOG0?0:Math.min(256,((d-FOG0)*FOGK)|0);
-    if(f){r+=((FOGR-r)*f)>>8;g+=((FOGG-g)*f)>>8;b+=((FOGB-b)*f)>>8;}
-    buf[p]=(0xff000000|(b<<16)|(g<<8)|r)>>>0;depth[p]=d;
-  }
-}
-function rampSpan(x,i,dIn,dOut,side,face,px,py,rdx,rdy,clipTop,rB,rZ,cz){
-  const S=STAIRS[STR[i]-1],m=S.m,z0=S.z0;
+// altura das lajes de um prédio vista de onde o olho está (a cobertura é "piso" visto de cima e "teto" visto de baixo)
+const hsH=(b,j)=>j===0?0:j<BF[b]?j*FLOORH:(EYE>=BH[b]?BH[b]:BH[b]-0.35);
+function rampSpan(x,i,dIn,dOut,side,face,px,py,rdx,rdy,clipTop,hb){
+  const S=STAIRS[STR[i]-1],m=S.m,z0=S.z0,Sb=S.b,Fn=BF[Sb];
   let s0,sg;if(S.dx>0){s0=px-S.sx;sg=rdx;}else if(S.dx<0){s0=S.sx+1-px;sg=-rdx;}else if(S.dy>0){s0=py-S.sy;sg=rdy;}else{s0=S.sy+1-py;sg=-rdy;}
   const zIn=z0+m*(s0+sg*dIn),zOut=z0+m*(s0+sg*dOut);
-  if(face&&zIn>0.03){
-    const zb=rB?rZ:0,zt=Math.min(zIn,cz);
-    if(zt>zb+0.02){const wx=side===0?py+dIn*rdy:px+dIn*rdx;const top=wallSpan(x,i,WL,dIn,side,wx-Math.floor(wx),zb,zt,true,clipTop);if(top<clipTop)clipTop=top;}
+  // lateral maciça: só quem está no andar onde o lance começa vê (de cima, a laje esconde)
+  if(face&&S.fl===hb&&zIn>hb+0.03){
+    const wx=side===0?py+dIn*rdy:px+dIn*rdx;const top=wallSpan(x,i,WL,dIn,side,wx-Math.floor(wx),hb,zIn,true,clipTop);if(top<clipTop)clipTop=top;
   }
   const rIn=dIn<0.01?RH:HZ+(EYE-zIn)*FOC/dIn-0.5,rOut=HZ+(EYE-zOut)*FOC/dOut-0.5;
   const y0=Math.max(0,Math.ceil(Math.min(rIn,rOut))),y1=Math.min(RH,clipTop,Math.ceil(Math.max(rIn,rOut))+1);
@@ -1456,10 +1482,15 @@ function rampSpan(x,i,dIn,dOut,side,face,px,py,rdx,rdy,clipTop,rB,rZ,cz){
     if(cov[y])continue;
     const ky=(y+0.5-HZ)/FOC,den=ky+msg;if(den<=1e-5)continue;
     const d=(EYE-ms0)/den;if(d<dIn-0.002||d>dOut+0.002||d<0.02)continue;
-    const zh=EYE-ky*d;
-    if(zh>cz-0.01)continue;
-    if(!rB){}
-    else if(zh<rZ-0.01&&ky>0){const dS=(EYE-rZ)/ky;if(dS<d){const cx=Math.floor(px+rdx*dS),cy=Math.floor(py+rdy*dS);if(inB(cx,cy)){const j=cy*W+cx;if(BID[j]===rB&&!STR[j])continue;}}}
+    const zh=EYE-ky*d,dz=EYE-zh;
+    // uma laje inteira entre o olho e o degrau esconde o degrau
+    let hid=false;
+    if(Math.abs(dz)>1e-4)for(let j=0;j<=Fn;j++){
+      const h=hsH(Sb,j);if(!((h>EYE&&h<zh)||(h<EYE&&h>zh)))continue;
+      const dh=d*(EYE-h)/dz,wx=px+rdx*dh,wy=py+rdy*dh,jx=Math.floor(wx),jy=Math.floor(wy);
+      if(inB(jx,jy)){const q=jy*W+jx;if(BID[q]===Sb&&T[q]===FL&&slabSolid(q,j)){hid=true;break;}}
+    }
+    if(hid)continue;
     const sv=m?(s0+sg*d)*3:0.5,f=sv-Math.floor(sv);
     const lw=lat?py+rdy*d:px+rdx*d,lf=lw-Math.floor(lw);
     let c=f<0.22?ST_RI[0]:ST_TR[0];if(lf<0.07||lf>0.93)c=ST_RI[1];
@@ -1470,13 +1501,62 @@ function rampSpan(x,i,dIn,dOut,side,face,px,py,rdx,rdy,clipTop,rB,rZ,cz){
   }
   return clipTop;
 }
+// ---- por dentro do prédio: o resto da coluna (piso, teto, laje de outro andar) pixel a pixel, vendo o vão da escada ----
+const HSL=new Float32Array(8);let IBb=0,IBn=0,IBjb=0,CWd=1e30,CWi=0,CWs=0,CWu=0,CPX=0,CPY=0,CRX=0,CRY=0;
+function ibWall(y,p,dy){   // a parede do cômodo, vista por cima/baixo da laje através do vão
+  const z=EYE-dy*CWd/FOC,td=WT[TX_IN],tx=Math.min(63,(CWu*64)|0);let v=z/FLOORH;v-=Math.floor(v);
+  const c=td[((63-((v*64)|0))<<6)|tx],sh=CWs?160:200;
+  let r=((c&255)*sh)>>8,g=(((c>>8)&255)*sh)>>8,b=(((c>>16)&255)*sh)>>8;
+  const f=CWd<=FOG0?0:Math.min(256,((CWd-FOG0)*FOGK)|0);
+  if(f){r+=((FOGR-r)*f)>>8;g+=((FOGG-g)*f)>>8;b+=((FOGB-b)*f)>>8;}
+  buf[p]=(0xff000000|(b<<16)|(g<<8)|r)>>>0;depth[p]=CWd;cov[y]=1;return true;
+}
+function ibPixel(y,p){
+  const dy=y+0.5-HZ,above=dy<0,ady=above?-dy:dy;
+  if(!above){
+    for(let j=IBjb;j>=0;j--){
+      const h=HSL[j],d=(EYE-h)*FOC/dy;
+      if(d>=CWd)return ibWall(y,p,dy);
+      if(j===0)return false;   // o chão do térreo é desenhado pelo código normal
+      const wx=CPX+CRX*d,wy=CPY+CRY*d,ix=Math.floor(wx),iy=Math.floor(wy);
+      if(!inB(ix,iy))continue;const q=iy*W+ix;
+      if(BID[q]!==IBb||T[q]!==FL||!slabSolid(q,j))continue;
+      const c=FTX[5][(((wy-iy)*32)|0)*32+(((wx-ix)*32)|0)];
+      let r=((c&255)*175)>>8,g=(((c>>8)&255)*175)>>8,b=(((c>>16)&255)*175)>>8;
+      const f=d<=FOG0?0:Math.min(256,((d-FOG0)*FOGK)|0);
+      if(f){r+=((FOGR-r)*f)>>8;g+=((FOGG-g)*f)>>8;b+=((FOGB-b)*f)>>8;}
+      buf[p]=(0xff000000|(b<<16)|(g<<8)|r)>>>0;depth[p]=d;cov[y]=1;return true;
+    }
+    return false;
+  }
+  for(let j=IBjb+1;j<=IBn;j++){
+    const h=HSL[j],d=(h-EYE)*FOC/ady;
+    if(d>=CWd)return ibWall(y,p,dy);
+    if(d>MAXD)return false;
+    const wx=CPX+CRX*d,wy=CPY+CRY*d,ix=Math.floor(wx),iy=Math.floor(wy);
+    if(!inB(ix,iy))return false;const q=iy*W+ix;
+    if(BID[q]!==IBb||T[q]!==FL)return false;   // fora do prédio: céu
+    if(!slabSolid(q,j))continue;
+    const c=CEILT[(((wy-iy)*32)|0)*32+(((wx-ix)*32)|0)];
+    let r=((c&255)*150)>>8,g=(((c>>8)&255)*150)>>8,b=(((c>>16)&255)*150)>>8;
+    const f=d<=FOG0?0:Math.min(256,((d-FOG0)*FOGK)|0);
+    if(f){r+=((FOGR-r)*f)>>8;g+=((FOGG-g)*f)>>8;b+=((FOGB-b)*f)>>8;}
+    buf[p]=(0xff000000|(b<<16)|(g<<8)|r)>>>0;depth[p]=d;cov[y]=1;return true;
+  }
+  return false;
+}
 function renderWorld(){
   const px=cam.x,py=cam.y,dX=cam.dX,dY=cam.dY,pX=cam.pX,pY=cam.pY;
   depth.fill(1e9);
   const sky=SKY,aBase=cam.a/TAU*SKYW,wt=time;
   const gasOn=GAS.on,gcx=GAS.cx,gcy=GAS.cy,gr2=GAS.r*GAS.r,ge2=(GAS.r+0.18)*(GAS.r+0.18);
   const ptx=Math.floor(px),pty=Math.floor(py);
-  const rB=RB,rZ=rB?RZV:0,swB=SWB,swH=swB?BH[swB]:0,cz=rB?99:swB?swH:CEIL;
+  const rB=RB,rZ=rB?RZV:0;
+  // dentro de um prédio: calcula as lajes e a faixa de parede do andar em que o olho está
+  const ib=(!rB&&inB(ptx,pty)&&T[pty*W+ptx]===FL)?BID[pty*W+ptx]:0;
+  let hb=rB?-9:0,ht=CEIL;IBb=ib;
+  if(ib){const Fn=BF[ib];IBn=Fn;for(let j=0;j<=Fn;j++)HSL[j]=hsH(ib,j);IBjb=0;for(let j=0;j<=Fn;j++)if(HSL[j]<=EYE-0.02)IBjb=j;
+    hb=HSL[IBjb];ht=IBjb<Fn?HSL[IBjb+1]:BH[ib];CPX=px;CPY=py;}
   if(!ST_TR[0]){ST_TR[0]=pack(168,140,104);ST_RI[0]=pack(96,76,58);ST_RI[1]=pack(70,60,52);}
   const pTile=rB?G:inB(ptx,pty)?T[pty*W+ptx]:G;
   const pStr=inB(ptx,pty)?STR[pty*W+ptx]:0;
@@ -1491,25 +1571,16 @@ function renderWorld(){
     let prevT=pTile;
     let segStart=(prevT===FL||prevT===DR)?0:-1,doorEnter=prevT===DR?0:-1;
     let clipTop=RH,topCov=0,lastStr=pStr;
-    if(pStr)clipTop=rampSpan(x,pty*W+ptx,0.001,Math.min(sdx,sdy),0,false,px,py,rdx,rdy,clipTop,rB,rZ,cz);
-    if(swB)segStart=-1;
+    if(pStr)clipTop=rampSpan(x,pty*W+ptx,0.001,Math.min(sdx,sdy),0,false,px,py,rdx,rdy,clipTop,hb);
+    if(ib){segStart=-1;CWd=1e30;CRX=rdx;CRY=rdy;}
     for(let s=0;s<120;s++){
       let d,side;
       if(sdx<sdy){d=sdx;sdx+=ddx;mx+=stX;side=0;}else{d=sdy;sdy+=ddy;my+=stY;side=1;}
       if(d>MAXD||mx<0||my<0||mx>=W||my>=H)break;
-      const i=my*W+mx,t=T[i],si=STR[i];
-      if(si){clipTop=rampSpan(x,i,d,Math.min(sdx,sdy),side,si!==lastStr,px,py,rdx,rdy,clipTop,rB,rZ,cz);}
+      const i=my*W+mx,si=STR[i];let t=T[i];
+      if(si){clipTop=rampSpan(x,i,d,Math.min(sdx,sdy),side,si!==lastStr,px,py,rdx,rdy,clipTop,hb);}
       lastStr=si;
-      if(swB&&BID[i]===swB){   // dentro do vão da escada: paredes vão do chão até a laje, teto da laje com o buraco da escada
-        if(t===WL||t===DR){
-          const wx=side===0?py+d*rdy:px+d*rdx;
-          const top=wallSpan(x,i,WL,d,side,wx-Math.floor(wx),t===DR?DOORH:0,swH,true,clipTop);if(top<clipTop)clipTop=top;
-          swCeil(x,d,swH,clipTop,px,py,rdx,rdy);
-          if(t===WL)break;
-          prevT=G;continue;
-        }
-        prevT=FL;continue;
-      }
+      if(ib&&hb>0.01&&t===DR&&BID[i]===ib)t=WL;   // nos andares de cima a porta é parede
       if(rB&&BID[i]===rB){   // em cima da laje: o chão do prédio é aberto, só o parapeito aparece
         if(t===WL||t===DR){
           const wx=side===0?py+d*rdy:px+d*rdx;
@@ -1520,14 +1591,15 @@ function renderWorld(){
         }
         prevT=G;continue;
       }
-      if(!swB&&segStart>=0&&(prevT===FL||prevT===DR)&&t!==FL&&t!==DR){ceilSpan(x,segStart,d,clipTop,px,py,rdx,rdy);segStart=-1;}
+      if(!ib&&segStart>=0&&(prevT===FL||prevT===DR)&&t!==FL&&t!==DR){ceilSpan(x,segStart,d,clipTop,px,py,rdx,rdy);segStart=-1;}
       if(t===FL&&prevT===DR&&segStart<0&&doorEnter>=0)segStart=doorEnter;
       if(OPAQ[t]){
         if(!OPAQ[prevT]){
           const inner=prevT===FL;
-          const zt=t===CR?CRH:t===CT?FLOORH:t===BA?2.1:t===RK?RKH:inner?CEIL:BH[BID[i]];
+          const zt=t===CR?CRH:t===CT?FLOORH:t===BA?2.1:t===RK?RKH:inner?(ib?ht:CEIL):BH[BID[i]];
           const wx=side===0?py+d*rdy:px+d*rdx;
-          const top=wallSpan(x,i,t,d,side,wx-Math.floor(wx),0,zt,inner,clipTop);
+          const top=wallSpan(x,i,t,d,side,wx-Math.floor(wx),ib&&inner?hb:0,zt,inner,clipTop);
+          if(ib&&inner){CWd=d;CWi=i;CWs=side;CWu=wx-Math.floor(wx);if(top<clipTop)clipTop=top;break;}
           if(top<clipTop)clipTop=top;
           while(topCov<RH&&cov[topCov])topCov++;
           if(clipTop<=topCov)break;
@@ -1536,20 +1608,21 @@ function renderWorld(){
         const inner=prevT===FL;
         if(!inner)doorEnter=d;
         const wx=side===0?py+d*rdy:px+d*rdx;
-        wallSpan(x,i,WL,d,side,wx-Math.floor(wx),DOORH,inner?CEIL:BH[BID[i]],inner,clipTop);
+        wallSpan(x,i,WL,d,side,wx-Math.floor(wx),DOORH,inner?(ib?ht:CEIL):BH[BID[i]],inner,clipTop);
       }
       prevT=t;
     }
-    if(segStart>=0&&!swB)ceilSpan(x,segStart,MAXD,clipTop,px,py,rdx,rdy);
+    if(segStart>=0&&!ib)ceilSpan(x,segStart,MAXD,clipTop,px,py,rdx,rdy);
     // céu e chão no que sobrou da coluna
     let sx=((aBase+colAng[x]/TAU*SKYW)%SKYW);if(sx<0)sx+=SKYW;const sxi=sx|0;
     let p=x;
     for(let y=0;y<RH;y++,p+=RW){
       if(cov[y])continue;
+      if(ib&&ibPixel(y,p))continue;
       if(y+0.5<HZ){buf[p]=sky[skyRow[y]*SKYW+sxi];continue;}
       let d=rowD[y];
       if(rB){const dR=d*(EYE-rZ)/EYE,rx=px+rdx*dR,ry=py+rdy*dR,rix=Math.floor(rx),riy=Math.floor(ry);
-        if(inB(rix,riy)&&BID[riy*W+rix]===rB&&!STR[riy*W+rix]){
+        if(inB(rix,riy)&&BID[riy*W+rix]===rB&&slabSolid(riy*W+rix,BF[rB])){
           const c=FTX[5][(((ry-riy)*32)|0)*32+(((rx-rix)*32)|0)];
           let r=((c&255)*235)>>8,g=(((c>>8)&255)*235)>>8,b=(((c>>16)&255)*235)>>8;
           const f=dR<=FOG0?0:Math.min(256,((dR-FOG0)*FOGK)|0);
@@ -1596,8 +1669,8 @@ function renderSprites(){
   for(const b of (SHOWP?bots.concat([player]):bots)){
     if(b.under)continue;
     const SPS=(MODE==='sf'||b.lookSF)?SP.sf:SP.p,lk=b.look||b.team,sc=b.scale||1;
-    if(b.dead){if(time-b.deadT<4)addSpr(b.x,b.y,0,(b.isP&&MODE!=='sf'?playerSet(b.team):SPS[lk][b.skin]).dead,0.42*sc,false,b,'dead');continue;}
-    if(b.down){addSpr(b.x,b.y,0,SPS[lk][b.skin].dead,0.42,false,b,'down');continue;}
+    if(b.dead){if(time-b.deadT<4)addSpr(b.x,b.y,b.z||0,(b.isP&&MODE!=='sf'?playerSet(b.team):SPS[lk][b.skin]).dead,0.42*sc,false,b,'dead');continue;}
+    if(b.down){addSpr(b.x,b.y,b.z||0,SPS[lk][b.skin].dead,0.42,false,b,'down');continue;}
     const fx=Math.cos(b.a),fy=Math.sin(b.a);
     const along=fx*cam.dX+fy*cam.dY,right=fx*(-cam.dY)+fy*cam.dX;
     const set=b.isP&&MODE!=='sf'?playerSet(b.team):(allySet(b)||SPS[lk][b.skin]);
@@ -1605,9 +1678,9 @@ function renderSprites(){
     if(along>0.62)view='back';else if(along<-0.62)view='front';else{view='side';flip=right>0;}
     let pose=0;
     if(b.flash>0)pose=3;else if(b.spd>0.6){const ph=Math.floor(b.walk)%4;pose=ph===1?1:ph===3?2:0;}
-    addSpr(b.x,b.y,0,set[view][pose],1.8*sc,flip,b,'p');
+    addSpr(b.x,b.y,b.z||0,set[view][pose],1.8*sc,flip,b,'p');
   }
-  for(const it of items){const tex=it.t==='U'?SP.itemU:it.t==='A'?SP.itemA:it.t==='F'?SP.itemF:it.t==='E'?SP.itemE:it.t==='S'?SP.itemS:it.t==='M'?SP.itemM:it.t==='G'?SP.itemG:it.t==='K'?SP.itemK:SP.itemC;addSpr(it.x,it.y,0.12+Math.sin(time*3+it.ph)*0.07,tex,it.t==='C'?0.55:0.45,false,null,'i');}
+  for(const it of items){const tex=it.t==='U'?SP.itemU:it.t==='A'?SP.itemA:it.t==='F'?SP.itemF:it.t==='E'?SP.itemE:it.t==='S'?SP.itemS:it.t==='M'?SP.itemM:it.t==='G'?SP.itemG:it.t==='K'?SP.itemK:SP.itemC;addSpr(it.x,it.y,(it.z||0)+0.12+Math.sin(time*3+it.ph)*0.07,tex,it.t==='C'?0.55:0.45,false,null,'i');}
   for(const b of bocas)addSpr(b.x,b.y,0,SP.flag[b.owner][(Math.floor(time*3+b.k)%2)],3.4,false,null,'f');
   if(CTF)for(const f of CTF.flags){if(!f||f.state==='carried')continue;addSpr(f.x,f.y,0,SP.flag[f.team][(Math.floor(time*3+f.team)%2)],f.state==='home'?1.7:1.3,false,null,'f');}
   if(CTF)for(const f of CTF.flags){if(!f||f.state!=='carried'||!f.carrier||f.carrier===player)continue;addSpr(f.carrier.x,f.carrier.y,1.75,SP.flag[f.team][(Math.floor(time*3)%2)],0.9,false,null,'f');}
@@ -1695,11 +1768,9 @@ function say(t,sec,col){msg.t=tr(t);msg.time=sec||1.6;msg.col=col||'#fff';}
 function bigMsg(t,col,sub){banner.t=tr(t);banner.time=2.2;banner.col=col||'#fff';banner.sub=tr(sub||'');}
 function pushFeed(t,col){if(GM==='br')t=t.replace(/ \[[^\]]*\]/g,'');t=tr(t);feed.push({t,col:col||'#fff',life:6});if(feed.length>4)feed.shift();}
 
-function roofOK(x,y){const r=0.26;for(const [ox,oy] of [[-r,-r],[r,-r],[r,r],[-r,r]]){const tx=Math.floor(x+ox),ty=Math.floor(y+oy);if(!inB(tx,ty))return false;const i=ty*W+tx;if(T[i]!==FL||BID[i]!==RBM)return false;}return true;}
 function canStand(x,y){
-  if(RBM)return roofOK(x,y);
   const r=0.26;let tx,ty;
-  {const ci=Math.floor(y)*W+Math.floor(x);if(FURN[ci]){const fx=x-Math.floor(x)-0.5,fy=y-Math.floor(y)-0.5;if(fx*fx+fy*fy<0.2)return false;}}
+  {const ci=Math.floor(y)*W+Math.floor(x);if(FURN[ci]&1){const fx=x-Math.floor(x)-0.5,fy=y-Math.floor(y)-0.5;if(fx*fx+fy*fy<0.2)return false;}}
   if(VEH&&!VEH.dead&&vehBlocks(x,y,r))return false;
   tx=Math.floor(x-r);ty=Math.floor(y-r);if(tx<0||ty<0||tx>=W||ty>=H||BLOCK[T[ty*W+tx]])return false;
   tx=Math.floor(x+r);if(tx>=W||BLOCK[T[ty*W+tx]])return false;
@@ -1707,7 +1778,7 @@ function canStand(x,y){
   tx=Math.floor(x-r);if(BLOCK[T[ty*W+tx]])return false;
   return true;
 }
-function moveXY(e,dx,dy,sp,dt){if(e.isP)return pMove(e,dx,dy,sp,dt);const st=sp*dt;let m=false;const nx=e.x+dx*st;if(canStand(nx,e.y)&&!STR[Math.floor(e.y)*W+Math.floor(nx)]){e.x=nx;m=true;}const ny=e.y+dy*st;if(canStand(e.x,ny)&&!STR[Math.floor(ny)*W+Math.floor(e.x)]){e.y=ny;m=true;}return m;}
+function moveXY(e,dx,dy,sp,dt){return pMove(e,dx,dy,sp,dt);}
 function rayWall(x,y,dx,dy,max){
   let mx=Math.floor(x),my=Math.floor(y);
   const ddx=dx===0?1e30:Math.abs(1/dx),ddy=dy===0?1e30:Math.abs(1/dy);
@@ -1725,45 +1796,80 @@ function rayWall(x,y,dx,dy,max){
 function lineClear(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<0.01)return true;if(smokes.length&&smokeBlocks(x0,y0,x1,y1))return false;return rayWall(x0,y0,dx/d,dy/d,d)>=d-0.001;}
 
 // ---- A* (com orçamento por quadro para não travar) ----
-const gS=new Float32Array(N),cameF=new Int32Array(N),openS=new Uint32Array(N),closedS=new Uint32Array(N);let stamp=0;
+const NN=N*4,gS=new Float32Array(NN),cameF=new Int32Array(NN),openS=new Uint32Array(NN),closedS=new Uint32Array(NN);let stamp=0;
 const hN=new Int32Array(40000),hF=new Float32Array(40000);let hs=0;
 const NDX=[1,-1,0,0,1,1,-1,-1],NDY=[0,0,1,-1,1,-1,1,-1];
 function hpush(n,f){let k=hs++;while(k>0){const p=(k-1)>>1;if(hF[p]<=f)break;hN[k]=hN[p];hF[k]=hF[p];k=p;}hN[k]=n;hF[k]=f;}
 function hpop(){const top=hN[0];hs--;if(hs>0){const n=hN[hs],f=hF[hs];let k=0;for(;;){let c=2*k+1;if(c>=hs)break;if(c+1<hs&&hF[c+1]<hF[c])c++;if(hF[c]>=f)break;hN[k]=hN[c];hF[k]=hF[c];k=c;}hN[k]=n;hF[k]=f;}return top;}
-function astar(sx,sy,gx,gy){
+// ---- caminhos em 3D: nó = (tile, andar). Os lances de escada são arestas entre o patamar de baixo e o de cima ----
+const FADJ=new Map(),VIA=new Map();
+function buildFAdj(){
+  FADJ.clear();
+  for(const f of FLIGHTS){
+    if(f.roof)continue;   // bot não sobe para a laje
+    const a=f.from*N+f.bi,b2=f.to*N+f.xi,cen=i=>({x:(i%W)+.5,y:((i/W)|0)+.5}),mid=f.ti.map(cen),cost=f.ti.length+2;
+    if(!FADJ.has(a))FADJ.set(a,[]);if(!FADJ.has(b2))FADJ.set(b2,[]);
+    FADJ.get(a).push({to:b2,cost,mid});FADJ.get(b2).push({to:a,cost,mid:mid.slice().reverse()});
+  }
+}
+function nodeOK(i,L){
+  if(L===0)return !BLOCK[T[i]]&&!(FURN[i]&1)&&!(STR[i]&&STAIRS[STR[i]-1].L0===0);
+  const b=BID[i];if(!b||T[i]!==FL||L>=BF[b])return false;
+  return floorFree(b,i,L)&&slabSolid(i,L);
+}
+// quem está (ou quer ir) no meio de uma escada sai pela ponta mais perto
+function stairEnd(i,wantUp){
+  const S=STAIRS[STR[i]-1],fl=FLIGHTS[S.fi],k=fl.ti.indexOf(i),cen=j=>({x:(j%W)+.5,y:((j/W)|0)+.5});
+  const up=!fl.roof&&(wantUp==null?k>=fl.ti.length/2:wantUp);
+  const pre=up?fl.ti.slice(k+1).map(cen):fl.ti.slice(0,k).reverse().map(cen);
+  return {i:up?fl.xi:fl.bi,L:up?fl.to:fl.from,pre};
+}
+function astar(sx,sy,gx,gy,sL,gL){
   if(!inB(sx,sy)||!inB(gx,gy))return null;
-  const s=sy*W+sx,g=gy*W+gx;
-  if(BLOCK[T[g]])return null;
-  if(s===g)return[];
-  stamp++;hs=0;
-  const hh=(x,y)=>{const dx=Math.abs(x-gx),dy=Math.abs(y-gy);return Math.max(dx,dy)+0.414*Math.min(dx,dy);};
-  openS[s]=stamp;gS[s]=0;cameF[s]=-1;hpush(s,hh(sx,sy));
+  let si=sy*W+sx,gi=gy*W+gx,pre=[];sL=sL|0;gL=gL|0;
+  if(STR[si]&&!nodeOK(si,sL)){const e=stairEnd(si,null);si=e.i;sL=e.L;pre=e.pre;}
+  if(STR[gi]&&!nodeOK(gi,gL)){const e=stairEnd(gi,gL>STAIRS[STR[gi]-1].L0);gi=e.i;gL=e.L;}
+  if(!nodeOK(gi,gL))return null;
+  const s=sL*N+si,g=gL*N+gi;
+  if(s===g)return pre;
+  stamp++;hs=0;VIA.clear();
+  const hh=(x,y,L)=>{const dx=Math.abs(x-gi%W),dy=Math.abs(y-((gi/W)|0));return Math.max(dx,dy)+0.414*Math.min(dx,dy)+Math.abs(L-gL)*4;};
+  openS[s]=stamp;gS[s]=0;cameF[s]=-1;hpush(s,hh(si%W,(si/W)|0,sL));
   let exp=0,found=false;
   while(hs>0&&exp<4000&&hs<39980){
     const c=hpop();if(closedS[c]===stamp)continue;closedS[c]=stamp;exp++;
     if(c===g){found=true;break;}
-    const cx=c%W,cy=(c/W)|0,gc=gS[c];
+    const L=(c/N)|0,t=c-L*N,cx=t%W,cy=(t/W)|0,gc=gS[c];
     for(let k=0;k<8;k++){
       const dx=NDX[k],dy=NDY[k],nx=cx+dx,ny=cy+dy;
       if(nx<0||ny<0||nx>=W||ny>=H)continue;
-      const n=ny*W+nx;
-      if(BLOCK[T[n]]||closedS[n]===stamp||((STR[n]||FURN[n])&&n!==g))continue;
-      if(dx&&dy&&(BLOCK[T[cy*W+nx]]||BLOCK[T[ny*W+cx]]))continue;
+      const nt=ny*W+nx,n=L*N+nt;
+      if(closedS[n]===stamp||!nodeOK(nt,L))continue;
+      if(dx&&dy&&(!nodeOK(cy*W+nx,L)||!nodeOK(ny*W+cx,L)))continue;
       const ng=gc+(dx&&dy?1.414:1);
-      if(openS[n]!==stamp||ng<gS[n]){openS[n]=stamp;gS[n]=ng;cameF[n]=c;hpush(n,ng+hh(nx,ny));}
+      if(openS[n]!==stamp||ng<gS[n]){openS[n]=stamp;gS[n]=ng;cameF[n]=c;if(VIA.size)VIA.delete(n);hpush(n,ng+hh(nx,ny,L));}
     }
+    const fe=FADJ.get(c);
+    if(fe)for(const e of fe){const n=e.to;if(closedS[n]===stamp)continue;const ng=gc+e.cost;
+      if(openS[n]!==stamp||ng<gS[n]){openS[n]=stamp;gS[n]=ng;cameF[n]=c;VIA.set(n,e);const nt=n%N;hpush(n,ng+hh(nt%W,(nt/W)|0,(n/N)|0));}}
   }
   if(!found)return null;
-  const path=[];let c=g,guard=0;
-  while(c!==s&&c>=0&&guard++<N){path.push({x:(c%W)+.5,y:((c/W)|0)+.5});c=cameF[c];}
-  path.reverse();return path;
+  const seq=[];let c=g,guard=0;
+  while(c>=0&&guard++<N*4){seq.push(c);if(c===s)break;c=cameF[c];}
+  seq.reverse();
+  const path=pre.slice();
+  for(let k=1;k<seq.length;k++){
+    const n=seq[k],e=VIA.get(n);
+    if(e&&cameF[n]===seq[k-1])for(const w of e.mid)path.push(w);
+    const t=n%N;path.push({x:(t%W)+.5,y:((t/W)|0)+.5});
+  }
+  return path;
 }
-function goTo(e,x,y){
+function goTo(e,x,y,lv){
   if(pathBudget<=0)return false;
   const gx=clamp(Math.floor(x),0,W-1),gy=clamp(Math.floor(y),0,H-1);
-  if(BLOCK[T[gy*W+gx]])return false;
   pathBudget--;
-  const p=astar(Math.floor(e.x),Math.floor(e.y),gx,gy);
+  const p=astar(Math.floor(e.x),Math.floor(e.y),gx,gy,lvOf(e.z),lv|0);
   if(!p)return false;
   e.ai.path=p;e.ai.stuck=0;return true;
 }
@@ -1838,7 +1944,7 @@ function applyUpgrades(e){if(!e||!e.isP)return;e.armor=Math.max(e.armor,25*upL('
 function respawn(e){
   if(e.out)return;
   e.hp=100;e.armor=0;e.wep='pistola';e.mag=WEP.pistola.mag;e.res=0;e.reload=0;e.dead=false;e.under=false;e.prot=2.2;e.sprint=0;e.hurtT=0;
-  e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.sb=0;e.climb=null;e.carry=null;if(e.isP){RB=0;SWB=0;}
+  e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.sb=0;e.climb=null;e.carry=null;if(e.isP){RB=0;}
   if(MODE==='sf')applyLoadout(e);
   applyUpgrades(e);
   const ai=e.ai;ai.path=[];ai.tgt=null;ai.phase=null;ai.last=null;ai.flag=null;ai.attacker=null;ai.think=0.2;ai.burst=0;ai.grenCd=5+R()*8;
@@ -2032,7 +2138,8 @@ function puff(x,y,z,kind,n){
 
 // ---- IA dos bots ----
 // alguém na laje e outro dentro/embaixo do mesmo prédio não se enxergam (o teto está no meio)
-function lvlBlock(a,b){const la=a.lvl||0,lb=b.lvl||0;if(la===lb)return false;const lo=la?b:a,hi=la?a:b;return BID[Math.floor(lo.y)*W+Math.floor(lo.x)]===(hi.lvl||0);}
+function inBld(e){const x=Math.floor(e.x),y=Math.floor(e.y);if(x<0||y<0||x>=W||y>=H)return false;const i=y*W+x;return T[i]===FL&&BID[i]>0&&(e.z||0)<BH[BID[i]]-0.5;}
+function lvlBlock(a,b){if(Math.abs((a.z||0)-(b.z||0))<1.5)return false;return inBld(a)||inBld(b);}
 function pickTarget(e){
   let best=null,bs=1e9,onP=0;
   for(const b of bots)if(b!==e&&b.ai.tgt===player&&!b.dead)onP++;
@@ -2074,10 +2181,10 @@ function think(e){
   if(GAS.on&&Math.hypot(e.x-GAS.cx,e.y-GAS.cy)>GAS.r-1.2){const pz=zonePoint(0.5);if(pz&&goTo(e,pz.x,pz.y)){ai.tgt=null;ai.mode='gas';ai.think=1.5;return;}}
   if(GM==='ctf'&&CTF&&e.carry){ai.tgt=null;thinkCTF(e);return;}
   const tgt=pickTarget(e);
-  if(tgt){if(ai.tgt!==tgt){ai.react=Math.max(0.12,(0.35+R()*0.45)*(1.3-0.55*AIQ)+(WEP[e.wep].scope?0.5:0)+DIF().react);ai.burst=0;ai.pause=0;}ai.tgt=tgt;ai.los=true;ai.losT=0.15;ai.last={x:tgt.x,y:tgt.y,t:time};ai.mode='combat';ai.think=0.35;ai.attacker=null;return;}
+  if(tgt){if(ai.tgt!==tgt){ai.react=Math.max(0.12,(0.35+R()*0.45)*(1.3-0.55*AIQ)+(WEP[e.wep].scope?0.5:0)+DIF().react);ai.burst=0;ai.pause=0;}ai.tgt=tgt;ai.los=true;ai.losT=0.15;ai.last={x:tgt.x,y:tgt.y,t:time,z:tgt.z||0};ai.mode='combat';ai.think=0.35;ai.attacker=null;return;}
   if(ai.tgt&&!ai.tgt.dead&&ai.last&&time-ai.last.t<4){ai.think=0.4;return;}
   ai.tgt=null;
-  if(MODE==='sf'){const dn=downedMate(e,24);if(dn){const dd=Math.hypot(dn.x-e.x,dn.y-e.y);if(dd<1.2){ai.path=[];ai.mode='revive';ai.think=0.5;return;}if(goTo(e,dn.x,dn.y)){ai.mode='revive';ai.think=0.8;return;}}}
+  if(MODE==='sf'){const dn=downedMate(e,24);if(dn){const dd=Math.hypot(dn.x-e.x,dn.y-e.y);if(dd<1.2){ai.path=[];ai.mode='revive';ai.think=0.5;return;}if(goTo(e,dn.x,dn.y,lvOf(dn.z||0))){ai.mode='revive';ai.think=0.8;return;}}}
   // camarada de apoio: fica perto de você
   if(e.escort&&player&&!player.dead){
     const dp=Math.hypot(player.x-e.x,player.y-e.y);
@@ -2085,7 +2192,7 @@ function think(e){
       const p=randFree(player.x-Math.cos(player.a)*2,player.y-Math.sin(player.a)*2,0.5,3);
       if(p){e.x=p.x;e.y=p.y;ai.path=[];}ai.think=0.5;ai.mode='escort';return;}
     if(dp>4.5){const sx=player.x-Math.cos(player.a)*2+Math.cos(player.a+1.57*ai.side)*1.5,sy=player.y-Math.sin(player.a)*2+Math.sin(player.a+1.57*ai.side)*1.5;
-      ai.think=(goTo(e,sx,sy)||goTo(e,player.x,player.y))?0.5:0.15;}
+      ai.think=(goTo(e,sx,sy)||goTo(e,player.x,player.y,lvOf(player.z||0)))?0.5:0.15;}
     else{const inFront=Math.abs(wrapA(Math.atan2(e.y-player.y,e.x-player.x)-player.a))<0.6&&dp<3.5;
       if(inFront){const sx=player.x+Math.cos(player.a+1.57*ai.side)*2.2-Math.cos(player.a),sy=player.y+Math.sin(player.a+1.57*ai.side)*2.2-Math.sin(player.a);ai.think=goTo(e,sx,sy)?0.6:0.2;}
       else{ai.path.length=0;ai.think=0.4;faceToward(e,player.a,0.6);}}
@@ -2094,10 +2201,10 @@ function think(e){
   if(GM==='ctf'&&CTF){thinkCTF(e);return;}
   if(MODE==='sf'||GM==='br'){thinkSF(e);return;}
   if(ai.phase){ai.think=0.5;return;}
-  if(e.hp<30+25*AIQ){const it=nearestItem(e,8+16*AIQ,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
+  if(e.hp<30+25*AIQ){const it=nearestItem(e,8+16*AIQ,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
   if(ai.mode==='loot'&&ai.path.length){ai.think=0.5;return;}
   const it=nearestItem(e,7);
-  if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
+  if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
   if(supply&&supply.land<=0&&e.role!=='def'){const sd=Math.hypot(supply.x-e.x,supply.y-e.y);
     if(sd<30){if(ai.mode==='supply'&&ai.path.length){ai.think=0.8;return;}if(goTo(e,supply.x,supply.y)&&ai.path.length){ai.mode='supply';ai.think=1;return;}}}
   ai.mode='obj';
@@ -2127,7 +2234,7 @@ function combat(e,dt){
   if(!t||t.dead||t.under){ai.tgt=null;ai.think=0;return;}
   const dx=t.x-e.x,dy=t.y-e.y,d=Math.hypot(dx,dy)||0.01,w=WEP[e.wep];
   ai.losT-=dt;
-  if(ai.losT<=0){ai.los=lineClear(e.x,e.y,t.x,t.y);ai.losT=0.15;if(ai.los)ai.last={x:t.x,y:t.y,t:time};}
+  if(ai.losT<=0){ai.los=lineClear(e.x,e.y,t.x,t.y);ai.losT=0.15;if(ai.los)ai.last={x:t.x,y:t.y,t:time,z:t.z||0};}
   if(e.escort&&player&&Math.hypot(player.x-e.x,player.y-e.y)>15){ai.tgt=null;ai.think=0;return;}
   ai.repath-=dt;
   // granada: no inimigo escondido atrás de cobertura (ou às vezes em quem está à vista)
@@ -2137,7 +2244,7 @@ function combat(e,dt){
   }
   if(!ai.los){
     if(!ai.last||time-ai.last.t>4){ai.tgt=null;ai.think=0;return;}
-    if(ai.repath<=0||!ai.path.length){goTo(e,ai.last.x,ai.last.y);ai.repath=1.2;}
+    if(ai.repath<=0||!ai.path.length){goTo(e,ai.last.x,ai.last.y,lvOf(ai.last.z||0));ai.repath=1.2;}
     followPath(e,dt,BSPEED);return;
   }
   // cobertura: ferido ou recarregando, procura um canto que esconda do inimigo
@@ -2148,7 +2255,7 @@ function combat(e,dt){
   if(d>far){if(ai.repath<=0||!ai.path.length){
       // bot esperto não vem em linha reta: dá a volta pelo lado
       let ok=false;if(AIQ>0.45&&d>8&&R()<AIQ*0.65){const fx=t.x-dy/d*ai.side*4.5-dx/d*1.5,fy=t.y+dx/d*ai.side*4.5-dy/d*1.5;if(inB(Math.floor(fx),Math.floor(fy))&&!BLOCK[T[Math.floor(fy)*W+Math.floor(fx)]])ok=goTo(e,fx,fy);}
-      if(!ok)goTo(e,t.x,t.y);ai.repath=1+R()*0.6;}
+      if(!ok)goTo(e,t.x,t.y,lvOf(t.z||0));ai.repath=1+R()*0.6;}
     followPath(e,dt,BSPEED);}
   else{
     ai.sideT-=dt;if(ai.sideT<=0){ai.side=-ai.side;ai.sideT=(1.1-0.6*AIQ)+R()*(1.5-0.6*AIQ);}
@@ -2211,15 +2318,16 @@ function separate(){
     for(let j=i+1;j<ENTS.length;j++){const b=ENTS[j];if(b.dead||b.under)continue;
       const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
       if(d<0.5&&d>0.0001){const push=(0.5-d)*0.5,nx=dx/d,ny=dy/d;
-        if(!a.isP&&canStand(a.x-nx*push,a.y-ny*push)){a.x-=nx*push;a.y-=ny*push;}
-        if(!b.isP&&canStand(b.x+nx*push,b.y+ny*push)){b.x+=nx*push;b.y+=ny*push;}}}}
+        if(Math.abs((a.z||0)-(b.z||0))>1.2)continue;
+        if(!a.isP)pTry(a,a.x-nx*push,a.y-ny*push);
+        if(!b.isP)pTry(b,b.x+nx*push,b.y+ny*push);}}}
 }
 function updateSpotting(dt){
   for(const o of ENTS)for(let t=1;t<=NT;t++)if(o.spot[t]>0)o.spot[t]-=dt;
   spotT-=dt;if(spotT>0)return;spotT=0.25;
   for(const a of ENTS){if(a.dead||a.under)continue;
     for(const o of ENTS){if(o.team===a.team||o.dead||o.under||o.spot[a.team]>2.6)continue;
-      if(Math.hypot(o.x-a.x,o.y-a.y)<SIGHT&&lineClear(a.x,a.y,o.x,o.y)){if(o.spot[a.team]<=0&&!a.isP&&player&&a.team===player.team&&Math.hypot(a.x-player.x,a.y-player.y)<28)radio(a,'spot');o.spot[a.team]=3;}}}
+      if(Math.hypot(o.x-a.x,o.y-a.y)<SIGHT&&!lvlBlock(a,o)&&lineClear(a.x,a.y,o.x,o.y)){if(o.spot[a.team]<=0&&!a.isP&&player&&a.team===player.team&&Math.hypot(a.x-player.x,a.y-player.y)<28)radio(a,'spot');o.spot[a.team]=3;}}}
 }
 function spawnItem(){
   if(!FREE.length||GM==='treino')return;
@@ -2228,7 +2336,9 @@ function spawnItem(){
   for(let k=0;k<25;k++){const c=FREE[(R()*FREE.length)|0];if((T[c]===FL)===inside&&!RING[c]){i=c;break;}}
   const r=R();
   const t=MODE==='sf'?(r<0.28?'K':r<0.48?'C':r<0.66?'G':r<0.86?'M':r<0.94?'A':'S'):(r<0.16?'F':r<0.25?'E':r<0.34?'U':r<0.44?'G':r<0.66?'K':r<0.9?'C':'A');
-  items.push({x:(i%W)+.5,y:((i/W)|0)+.5,t,ph:R()*TAU});
+  let iz=0;
+  if(UPPER.length&&GM!=='horda'&&R()<0.38){const u=UPPER[(R()*UPPER.length)|0];if(!items.some(o=>Math.abs(o.x-(u.i%W+.5))<.5&&Math.abs(o.y-((u.i/W)|0)-.5)<.5)){i=u.i;iz=Lz(u.b,u.L);}}
+  items.push({x:(i%W)+.5,y:((i/W)|0)+.5,t,ph:R()*TAU,z:iz});
 }
 function applyItem(e,t){
   if(WKEY[t]){const wn=WKEY[t];if(e.prim&&e.prim!==wn)return false;return giveWeapon(e,wn,WAMMO[t]);}
@@ -2240,9 +2350,9 @@ function applyItem(e,t){
   return false;
 }
 function checkPickups(){
-  for(const e of ENTS){if(e.dead||e.under||e.down||(e.z||0)>0.5)continue;
+  for(const e of ENTS){if(e.dead||e.under||e.down)continue;
     for(let k=items.length-1;k>=0;k--){const it=items[k];
-      if(Math.abs(it.x-e.x)<0.65&&Math.abs(it.y-e.y)<0.65&&applyItem(e,it.t)){
+      if(Math.abs(it.x-e.x)<0.65&&Math.abs(it.y-e.y)<0.65&&Math.abs((e.z||0)-(it.z||0))<0.8&&applyItem(e,it.t)){
         if(e.isP){say(ITEMMSG[it.t],1.2,'#9ef01a');sfx('pick');}
         items.splice(k,1);}}
     if(supply&&supply.land<=0&&Math.hypot(supply.x-e.x,supply.y-e.y)<0.9){
@@ -2394,7 +2504,7 @@ function thinkCTF(e){
   const C=CTF,ai=e.ai,own=C.flags[e.team];ai.mode='ctf';
   if(e.carry){ai.think=goTo(e,own.hx,own.hy)?0.8:0.3;return;}
   if(own.state==='dropped'&&(e.role!=='atk'||Math.hypot(own.x-e.x,own.y-e.y)<25)){ai.think=goTo(e,own.x,own.y)?0.8:0.3;return;}
-  if(own.state==='carried'&&own.carrier&&!own.carrier.dead&&e.role!=='roam'){const c=own.carrier;ai.think=goTo(e,c.x,c.y)?0.6:0.3;return;}
+  if(own.state==='carried'&&own.carrier&&!own.carrier.dead&&e.role!=='roam'){const c=own.carrier;ai.think=goTo(e,c.x,c.y,lvOf(c.z||0))?0.6:0.3;return;}
   if(e.role!=='def'&&(e.ai.side>0||e.role==='roam')){const mate=ENTS.find(o=>o!==e&&o.team===e.team&&o.carry&&!o.dead);if(mate&&Math.hypot(mate.x-e.x,mate.y-e.y)<45){ai.think=goTo(e,mate.x+(R()-.5)*3,mate.y+(R()-.5)*3)?0.7:0.3;return;}}
   if(e.role==='def'){const a=R()*TAU,r=1+R()*5;ai.think=goTo(e,own.hx+Math.cos(a)*r,own.hy+Math.sin(a)*r)?1.5+R()*1.5:0.3;return;}
   let tgt=null,bd=1e9;
@@ -2713,16 +2823,16 @@ function zonePoint(rf){
 }
 function thinkSF(e){
   const ai=e.ai;
-  if(e.hp<50){const it=nearestItem(e,14,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
+  if(e.hp<50){const it=nearestItem(e,14,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
   if(ai.mode==='loot'&&ai.path.length){ai.think=0.5;return;}
-  const it=nearestItem(e,6);if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
+  const it=nearestItem(e,6);if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
   if(supply&&supply.land<=0&&Math.hypot(supply.x-e.x,supply.y-e.y)<25&&goTo(e,supply.x,supply.y)&&ai.path.length){ai.mode='supply';ai.think=1;return;}
   const lead=squadLeader(e.team);
   if(lead&&lead!==e&&Math.hypot(lead.x-e.x,lead.y-e.y)>6.5){const a=R()*TAU;if(goTo(e,lead.x+Math.cos(a)*2,lead.y+Math.sin(a)*2)){ai.mode='squad';ai.think=1+R()*0.6;return;}}
   if(ai.mode==='hunt'&&ai.path.length>2){ai.think=1;return;}
   let best=null,bd=GM==='br'?20:48;
   for(const o of ENTS){if(o.team===e.team||o.dead||o.under)continue;if(!(o.spot[e.team]>0)&&time-o.lastShot>2.5)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;best=o;}}
-  if(best&&goTo(e,best.x+(R()-.5)*3,best.y+(R()-.5)*3)){ai.mode='hunt';ai.think=1.5+R();return;}
+  if(best&&goTo(e,best.x+(R()-.5)*3,best.y+(R()-.5)*3,lvOf(best.z||0))){ai.mode='hunt';ai.think=1.5+R();return;}
   if(ai.mode==='roam'&&ai.path.length>2){ai.think=1;return;}
   const pz=zonePoint(0.7);if(pz&&goTo(e,pz.x,pz.y)){ai.mode='roam';ai.think=2+R()*2;return;}
   ai.think=0.5;
@@ -2749,7 +2859,10 @@ function flashBang(g){
   if(player){const dp=Math.hypot(g.x-player.x,g.y-player.y);sfx('flashbang',clamp(1.3-dp/20,0.2,1.1));}
 }
 // ---- granadas ----
-function gFloor(x,y,z){const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=W||iy>=H)return 0.1;const i=iy*W+ix,b=BID[i];return b&&z>=BH[b]-0.15?BH[b]+0.1:0.1;}
+function gFloor(x,y,z){const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=W||iy>=H)return 0.1;const i=iy*W+ix,b=BID[i];if(!b)return 0.1;
+  if(z>=BH[b]-0.15)return BH[b]+0.1;
+  if(T[i]===FL){for(let j=BF[b]-1;j>=1;j--){if(slabSolid(i,j)&&z>=Lz(b,j)-0.15)return Lz(b,j)+0.1;}}
+  return 0.1;}
 function gBlock(x,y,z){const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=W||iy>=H)return true;const t=T[iy*W+ix];return (t===WL&&z<BH[BID[iy*W+ix]]+PARAH)||t===RK||t===CT&&z<FLOORH||(t===CR&&z<CRH)||(t===BA&&z<2.1);}
 function throwGrenade(e,ang,sp,kind,free){
   if((!free&&e.gren<=0)||e.dead||e.under)return false;if(!free)e.gren--;
@@ -2856,20 +2969,20 @@ function aimTarget(){
 let ladHint=0;
 function pTry(p,nx,ny){
   const cz=p.z||0,ix=Math.floor(nx),iy=Math.floor(ny);if(!inB(ix,iy))return false;
-  const i=iy*W+ix,S=STR[i]?STAIRS[STR[i]-1]:null;
-  if(cz<0.45){
-    if(!canStand(nx,ny))return false;
-    if(S){const hz=stairZ(S,nx,ny);if(hz-cz>0.5)return false;p.z=hz;p.sb=S.b;}else p.z=0;
-  } else {
-    const b=p.sb;if(!b)return false;
-    RBM=b;const ok=roofOK(nx,ny);RBM=0;if(!ok)return false;
-    let hz;if(S&&S.b===b)hz=stairZ(S,nx,ny);else if(BID[i]===b&&T[i]===FL)hz=BH[b];else return false;
-    if(Math.abs(hz-cz)>0.5)return false;p.z=hz;
+  const i=iy*W+ix;
+  if(cz<0.45){if(!canStand(nx,ny))return false;}
+  else{   // andar de cima: só dentro do prédio onde está, e sem esbarrar em móvel
+    const b=p.sb;if(!b)return false;const r=0.26;
+    for(const [ox,oy] of [[-r,-r],[r,-r],[r,r],[-r,r]]){const tx=Math.floor(nx+ox),ty=Math.floor(ny+oy);if(!inB(tx,ty))return false;const j=ty*W+tx;if(T[j]!==FL||BID[j]!==b)return false;}
+    if((FURN[i]>>Math.round(cz/FLOORH))&1){const fx=nx-ix-0.5,fy=ny-iy-0.5;if(fx*fx+fy*fy<0.2)return false;}
   }
-  p.x=nx;p.y=ny;return true;
+  const z=surfAt(nx,ny,cz);if(z<0)return false;
+  p.z=z;p.x=nx;p.y=ny;
+  if(T[i]===FL&&BID[i])p.sb=BID[i];else if(z<0.05)p.sb=0;
+  return true;
 }
 function pMove(p,dx,dy,sp,dt){
-  const S=stairAt(p.x,p.y);if(S)sp*=0.85;
+  if(STR[Math.floor(p.y)*W+Math.floor(p.x)])sp*=0.85;
   const st=sp*dt;let m=false;
   // passos curtos para não pular degrau em quadro lento
   const n=Math.max(1,Math.ceil(st/0.2)),sx=dx*st/n,sy=dy*st/n;
@@ -2877,16 +2990,13 @@ function pMove(p,dx,dy,sp,dt){
   return m;
 }
 function levelUpdate(p,dt){
-  const z=p.z||0;
-  if(z<0.02&&!stairAt(p.x,p.y))p.sb=0;
-  // três jeitos de ver: cômodo normal (teto a 2,6 m), vão da escada (o prédio vira um salão alto) e em cima da laje
-  const b=p.sb||0,top=b?BH[b]:0;
+  const z=p.z||0,b=p.sb||0,top=b?BH[b]:0;
   RB=(b&&EYE>=top+0.25)?b:0;RZV=RB?top:0;
-  SWB=(b&&!RB&&z>0.3&&EYE>CEIL-0.08)?b:0;
   p.lvl=RB;
   if(p.lvl)p.roofT=(p.roofT||0)+dt;else p.roofT=0;
   ladHint=0;
-  if(!z){for(const S of STAIRS){const ex=S.sx+.5-S.dx*0.5,ey=S.sy+.5-S.dy*0.5;if(Math.abs(p.x-ex)<2.2&&Math.abs(p.y-ey)<2.2){ladHint=1;break;}}}
+  if(z<0.05){const ix=Math.floor(p.x),iy=Math.floor(p.y);
+    for(const f of FLIGHTS){if(f.from!==0)continue;const bx=f.bi%W+.5,by=((f.bi/W)|0)+.5;if(Math.abs(p.x-bx)<2.4&&Math.abs(p.y-by)<2.4){ladHint=1;break;}}}
   else if(RB&&p.roofT<4)ladHint=2;
 }
 function pitchFix(p){p.pIdle=9;}
@@ -2988,7 +3098,7 @@ function startMatch(t){
   const tod=MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
   RAIN=tod==='chuva';setVis(RAIN?19:30,RAIN?3:6);SIGHT=(RAIN?12.5:17)*(DIF().sight||1);BSPEED=3.3*(DIF().spd||1);AIQ=calcAIQ();thunderT=5+R()*6;lightning=0;thunderSnd=0;
-  CTF=null;RB=0;RZV=0;SWB=0;RBM=0;smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
+  CTF=null;RB=0;RZV=0;smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
   if(GM==='sf')genArena((R()*1e9)|0);else if(GM==='treino')genRange();else genMap((R()*1e9)|0);
   initGas();
   tracers=[];items=[];feed=[];parts=[];hurtDirs=[];grenades=[];booms=[];nums=[];medals=[];medalCur=null;
@@ -3632,7 +3742,7 @@ function drawWeaponPill(){
 }
 function drawCrosshair(){
   if(player.dead)return;
-  if(ladHint&&state==='play')txt(ladHint===1?'🪜 Escada para a laje: é só andar por ela':'🪜 Para descer, volte pela escada',vw/2,vh*0.3,14,'#fff','center');
+  if(ladHint&&state==='play')txt(ladHint===1?'🪜 Escada: é só andar por ela':'🪜 Para descer, volte pela escada',vw/2,vh*0.3,14,'#fff','center');
   const cx=vw/2,cy=vh/2,w=WEP[player.wep];
   const seg=(x0,y0,x1,y1)=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();};
   const hide=player.adsT>0.55||player.runT>0.5;
@@ -4857,7 +4967,7 @@ requestAnimationFrame(frame);
 window.__guerra={PROF,checkDaily,openPop,startTutorial,get TUT(){return TUT;},openEditor,showTitle,startWithLoading,playerSet,DC,get BR(){return BR;},get HILL(){return HILL;},get HELI(){return HELI;},get MORT(){return MORT;},callMortar,callHeli,toggleCrouch,knife,moveHill,musRender,get HORDE(){return HORDE;},get TRN(){return TRN;},get VEH(){return VEH;},get MUS(){return MUS;},get KC(){return KC;},get LASTKILL(){return LASTKILL;},get GM(){return GM;},get CAM(){return CAM;},breakTile,crHp,spawnHordeEnemy,startWave,damageVehicle,radio,showBoard,musStart,musStinger,giveAtt,magOf,MAPS,startMatch,update,draw,endMatch,useAbility,setPause,throwGrenade,toggleAds,weaponButton,playerGrenade,spawnSupply,applyTOD,
   get supply(){return supply;},get deathInfo(){return deathInfo;},refreshMissions,missionEvent,MDEF,get GAS(){return GAS;},get smokes(){return smokes;},get elimOrder(){return elimOrder;},get MODE(){return MODE;},CFG,genArena,aliveTeams,get grenades(){return grenades;},get ST(){return ST;},get introT(){return introT;},set introT(v){introT=v;},get medalCur(){return medalCur;},get nums(){return nums;},get booms(){return booms;},get endT(){return endT;},get matchT(){return matchT;},set matchT(v){matchT=v;},get PROF(){return PROF;},
   get state(){return state;},get player(){return player;},get bots(){return bots;},get bocas(){return bocas;},get tracers(){return tracers;},get items(){return items;},get pts(){return pts;},
-  sim(sec,dt){dt=dt||1/30;let n=Math.round(sec/dt);while(n-->0&&state==='play'){update(dt);if(endT<=0&&state!=='play')break;}return state;},get matchXP(){return matchXP;},get dbg(){return{matchT,endT,pts:pts.slice(),GM,introT};},get ST(){return ST;},  get STAIRS(){return STAIRS;},pMove,pTry,canStand,get FURNS(){return FURNS;},STR,BH,BX0,BY0,BX1,BY1,keys,get CTF(){return CTF;},get RB(){return RB;},get RS(){return RS;},set RS(v){RS=v;allocRender();},T,W,H,BID,FL,DR,WL,REACH,get FREE(){return FREE;},renderWorld,setCam,get touches(){return touches;},get fireHeld(){return fireHeld;},get joy(){return joy;}};
+  sim(sec,dt){dt=dt||1/30;let n=Math.round(sec/dt);while(n-->0&&state==='play'){update(dt);if(endT<=0&&state!=='play')break;}return state;},get matchXP(){return matchXP;},get dbg(){return{matchT,endT,pts:pts.slice(),GM,introT};},get ST(){return ST;},  get STAIRS(){return STAIRS;},get FLIGHTS(){return FLIGHTS;},pMove,pTry,BF,HM,FURN,surfAt,goTo,astar,lvOf,get UPPER(){return UPPER;},pMove,pTry,canStand,get FURNS(){return FURNS;},STR,BH,BX0,BY0,BX1,BY1,keys,get CTF(){return CTF;},get RB(){return RB;},get RS(){return RS;},set RS(v){RS=v;allocRender();},T,W,H,BID,FL,DR,WL,REACH,get FREE(){return FREE;},renderWorld,setCam,get touches(){return touches;},get fireHeld(){return fireHeld;},get joy(){return joy;}};
 })();
 </script>
 </body>

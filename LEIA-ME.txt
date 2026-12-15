@@ -1,5 +1,11 @@
-GUERRA NO MORRO — versão 9.0 (definitiva) — como gerar o APK
+GUERRA NO MORRO — versão 9.1 (definitiva) — como gerar o APK
 ======================================================
+
+NOVIDADES DA VERSÃO 9.1
+- Prédios de vários andares agora têm PISOS de verdade em cada andar (laje com vão de escada), com móveis e itens em cada andar.
+- Escadas contínuas lance a lance, de andar em andar, até o telhado.
+- Os BOTS SOBEM E DESCEM ESCADAS: perseguem você, pegam itens e atacam em qualquer andar (navegação 3D).
+- Quem está num andar diferente dentro do prédio não enxerga nem atira através do piso.
 
 NOVIDADES DA VERSÃO 9.0 (DEFINITIVA)
   - FASES: o jogo começa fechado. São 12 fases (tutorial, Morro, Rei, Horda, Caça-Bandeira,
