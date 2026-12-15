@@ -3119,22 +3119,32 @@ function onlApply(s){
   if(s.veh&&VEH){VEH.x=s.veh.x;VEH.y=s.veh.y;VEH.a=s.veh.a;VEH.hp=s.veh.hp;VEH.dead=s.veh.dead;}
   return true;
 }
+// modo servidor (sem tela, sem jogador local): a vaga 0 deixa de ser controlada por teclado/toque; age como bot até alguém assumir (claim/input)
+function serverPlayerStep(dt){
+  const p=player;
+  if(p.dead){p.rt-=dt;if(p.rt<=0)respawn(p);return 0;}
+  updateBot(p,dt);return p.spd||0;
+}
 const ONLINE={
+  server:false,                      // true = servidor sem cabeça: TODAS as vagas (inclusive a 0) são bots ou humanos remotos
   client:false,                      // true = este jogo só mostra o que o servidor manda (sem IA, sem dano local)
   get room(){return ROOM;},get slots(){return ONL_SLOTS;},limits:ONL_LIM,maps:ONL_MAPS,rules:ONL_RULES,BTN,
   normalize:normRoom,
   // monta a sala e começa a partida local (o servidor chama com a configuração do lobby; team = equipe do jogador local)
   start(cfg){const r=normRoom(cfg);if(CFG.mode!=='online')CFG.offMode=CFG.mode;CFG.mode='online';CFG.onl=Object.assign({},cfg||{});saveCfg();startMatch(r.team);return ROOM;},
   // toma o lugar de um bot-reserva: vira humano remoto (corpo no motor, comandos pela rede)
-  claim(slotId,name){const e=entSlot(slotId);if(!e||e===player||!ONL_SLOTS[slotId]||!ONL_SLOTS[slotId].human)return false;
+  claim(slotId,name){const e=entSlot(slotId);if(!e||(e===player&&!ONLINE.server)||!ONL_SLOTS[slotId]||!ONL_SLOTS[slotId].human)return false;
     e.hum=true;e.cmd={mv:0,st:0,yaw:e.a,pitch:0,btn:0,seq:0};e.bprev=0;if(name)e.name=String(name).slice(0,14);e.ai.path=[];e.ai.tgt=null;e.escort=false;return true;},
-  release(slotId){const e=entSlot(slotId);if(!e||e===player)return false;e.hum=false;e.cmd=null;return true;},
+  release(slotId){const e=entSlot(slotId);if(!e||(e===player&&!ONLINE.server))return false;e.hum=false;e.cmd=null;return true;},
   // comando do humano remoto: {mv:-1..1 (frente), st:-1..1 (lado), yaw:rad, pitch:rad, btn:bitmask BTN}
   input(slotId,cmd){const e=entSlot(slotId);if(!e||!e.hum||!cmd)return false;Object.assign(e.cmd,{mv:+cmd.mv||0,st:+cmd.st||0,yaw:+cmd.yaw,pitch:+cmd.pitch||0,btn:cmd.btn|0,seq:cmd.seq|0});return true;},
   snapshot:onlSnapshot,apply:onlApply,
   drainEvents(){const r=NETEV;NETEV=[];return r;},
   step(dt){if(state!=='play')return false;ONL_TICK++;update(dt||1/30);return true;},
-  setSeed(s){RNG=mulberry((s|0)||1);}
+  setSeed(s){RNG=mulberry((s|0)||1);},
+  version:'9.4',protocol:1,
+  // impressão digital do mundo (FNV-1a de tiles, prédios, andares e vãos): servidor e clientes comparam depois de gerar o mapa com a mesma semente
+  mapHash(){let h=2166136261>>>0;const mix=a=>{for(let i=0;i<a.length;i++){h^=a[i]&255;h=Math.imul(h,16777619)>>>0;}};mix(T);mix(BID);mix(FURN);mix(HM);mix(STR);mix(BF);return h.toString(16);}
 };
 window.GuerraOnline=ONLINE;
 function smokeCloud(g){smokes.push({x:g.x,y:g.y,r:3.4,t:11,pt:0});if(player&&Math.hypot(g.x-player.x,g.y-player.y)<25)sfx('throw',0.7);}
@@ -3525,7 +3535,7 @@ function update(dt){
     banner.time=2.6;sfx(w===player.team?'cap':'lost');musStinger(w===player.team?'win':'lose');
   }
   time+=dt;if(endT<=0&&GM!=='treino'&&GM!=='horda')matchT-=dt;
-  const spd=updatePlayer(dt);
+  const spd=ONLINE.server?serverPlayerStep(dt):updatePlayer(dt);
   turnRate=wrapA(player.a-lastA)/Math.max(dt,0.001);lastA=player.a;
   if(!ONLINE.client)for(const b of bots){if(b.dead){b.rt-=dt;if(b.rt<=0){if(b.dummy)resetDummy(b);else respawn(b);}continue;}if(b.dummy){updateDummy(b,dt);continue;}
     if(GM==='br'&&!b.ai.tgt&&Math.abs(b.x-player.x)+Math.abs(b.y-player.y)>40){b.lodDt=(b.lodDt||0)+dt;if(b.lodDt<0.05)continue;updateBot(b,b.lodDt);b.lodDt=0;continue;}
