@@ -1783,7 +1783,9 @@ const ST={kills:0,deaths:0,hs:0,shots:0,hits:0,caps:0,best:0,grenK:0};
 
 function say(t,sec,col){msg.t=tr(t);msg.time=sec||1.6;msg.col=col||'#fff';}
 function bigMsg(t,col,sub){banner.t=tr(t);banner.time=2.2;banner.col=col||'#fff';banner.sub=tr(sub||'');}
-function pushFeed(t,col){if(GM==='br')t=t.replace(/ \[[^\]]*\]/g,'');t=tr(t);feed.push({t,col:col||'#fff',life:6});if(feed.length>4)feed.shift();}
+const FEEDW=[[' abateu ',' eliminated ',' a abattu '],[' derrubou ',' downed ',' a mis à terre '],['(facada)','(knife)','(couteau)'],['(granada)','(grenade)','(grenade)'],['(na cabeça)','(headshot)','(tir à la tête)'],[' sufocou no gás',' choked in the gas',' a suffoqué dans le gaz'],[' está sem vidas',' is out of lives',' n\'a plus de vies'],[' morreu',' died',' est mort']];
+function feedTr(t){if(LANG==='pt')return t;const ix=LANG==='en'?1:2;for(const w of FEEDW)if(t.includes(w[0]))t=t.split(w[0]).join(w[ix]);return t;}
+function pushFeed(t,col){if(GM==='br')t=t.replace(/ \[[^\]]*\]/g,'');t=feedTr(tr(t));feed.push({t,col:col||'#fff',life:6});if(feed.length>4)feed.shift();}
 
 function canStand(x,y,nv){
   const r=0.26;let tx,ty;
@@ -2132,7 +2134,8 @@ function creditKill(e,k,opt,downed){
   if(byOther){k.kills++;if(GM!=='ctf')pts[k.team]+=3;}
   const how=opt&&opt.knife?' (facada)':opt&&opt.gren?' (granada)':opt&&opt.head?' (na cabeça)':'';
   if(opt&&opt.gas)pushFeed(`${e.name} [${TEAMS[e.team].short}] sufocou no gás`,'#9ef01a');
-  else pushFeed(`${byOther?k.name+' ['+TEAMS[k.team].short+']':'?'} ${verb} ${e.name} [${TEAMS[e.team].short}]${how}`,byOther?TEAMS[k.team].color:'#fff');
+  else if(byOther)pushFeed(`${k.name+' ['+TEAMS[k.team].short+']'} ${verb} ${e.name} [${TEAMS[e.team].short}]${how}`,TEAMS[k.team].color);
+  else pushFeed(`${e.name} [${TEAMS[e.team].short}] morreu${how}`,'#fff');
   if(k===player&&e!==player){
     vib([25,40,45],true);
     if(GM!=='treino')LKpend={t:time,victim:e,head:!!(opt&&opt.head),wep:player.wep};
