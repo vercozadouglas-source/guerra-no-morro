@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0806">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Guerra no Morro — 9.2</title>
+<title>Guerra no Morro — 9.3</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <canvas id="c"></canvas>
 <div id="menu" class="ov" style="display:none">
  <div class="mw">
-  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.2</em></div><div id="prof" class="prof"></div>
+  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.3</em></div><div id="prof" class="prof"></div>
    <button class="ib" id="bTeam" aria-label="Meu time">👥</button><button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
   <div class="row" id="modes"></div>
   <div class="row sm" id="sub"></div>
@@ -180,7 +180,7 @@ const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const wrapA=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI;};
-const R=Math.random;
+let RNG=Math.random;const R=()=>RNG();
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,a|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function hash(i,j,s){let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,1442695041)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;}
 let rnd=R;
@@ -242,7 +242,7 @@ Pequenos|Small|Petits
 Som|Sound|Son
 Só Um Fica · todo mundo contra todo mundo|Last One Standing · free for all|Dernier debout · chacun pour soi
 Visual|Visual|Visuel
-tiroteio em primeira pessoa · versão definitiva 9.2|first-person shooter · definitive version 9.2|jeu de tir à la première personne · version définitive 9.2
+tiroteio em primeira pessoa · versão definitiva 9.3|first-person shooter · definitive version 9.3|jeu de tir à la première personne · version définitive 9.3
 todos os modos|all modes|tous les modes
 Mira para cima e para baixo|Aim up and down|Viser vers le haut et le bas
 Padrão|Default|Par défaut
@@ -397,6 +397,33 @@ DESCEU PELO BUEIRO!|WENT DOWN THE MANHOLE!|DESCENDU PAR L'ÉGOUT !
 Escada: ande para frente, subindo os degraus|Stairs: walk forward up the steps|Escalier : avancez en montant les marches
 Abertura da escada: ande até ela para descer|Stairwell: walk into it to go down|Cage d'escalier : avancez pour descendre
 Você subiu na laje! Volte pela abertura da escada para descer|You reached the roof! Use the stairwell opening to go back down|Vous êtes sur le toit ! Reprenez l'escalier pour redescendre
+Online|Online|En ligne
+Domine as 5 bocas|Hold the 5 hotspots|Tenez les 5 points
+salas · até 20|rooms · up to 20|salons · jusqu'à 20
+Mata-mata|Deathmatch|Match à mort
+a equipe com mais abates vence|team with most kills wins|l'équipe avec le plus d'éliminations gagne
+Domínio|Domination|Domination
+domine as 5 bocas|hold the 5 hotspots|tenez les 5 points
+Morro do Cruzeiro|Cruzeiro Hill|Colline du Cruzeiro
+favela grande · blindado no centro|big favela · armored car in the middle|grand quartier · blindé au centre
+Feira da Vila|Village Market|Marché du Village
+barracas que quebram · manhã|breakable stalls · morning|étals destructibles · matin
+Arena do Quartel|Barracks Arena|Arène de la Caserne
+compacta · suprimentos a cada 30 s|compact · supplies every 30 s|compacte · ravitaillement toutes les 30 s
+Versus|Versus|Versus
+equipe contra equipe|team vs team|équipe contre équipe
+Co-op|Co-op|Coop
+humanos juntos contra bots|humans together vs bots|humains ensemble contre bots
+co-op contra bots|co-op vs bots|coop contre bots
+equipes|teams|équipes
+por equipe|per team|par équipe
+humanos|humans|humains
+Verdes|Greens|Verts
+Azuis|Blues|Bleus
+Amarelos|Yellows|Jaunes
+Vermelhos|Reds|Rouges
+Corre-corre|Dash|Course
+Reforço|Reinforce|Renfort
 `;
 const I18N={en:{},fr:{}};
 for(const ln of I18N_SRC.split('\n')){const p=ln.split('|');if(p.length===3){I18N.en[p[0]]=p[1];I18N.fr[p[0]]=p[2];}}
@@ -415,6 +442,8 @@ const PHR=[
  ['abates','kills','éliminations'],['quedas','deaths','morts'],['na cabeça','headshots','tirs à la tête'],['precisão','accuracy','précision'],['melhor sequência','best streak','meilleure série'],
  ['capturas','captures','captures'],['Você','You','Vous'],['Pegou ','Picked up ','Récupéré '],['onda','wave','vague'],['Defenda','Defend','Défendez'],
  ['Elimine as outras equipes','Eliminate the other teams','Éliminez les autres équipes'],['Tome as bandeiras','Capture the flags','Prenez les drapeaux'],
+ [' equipes × ',' teams × ',' équipes × '],[' jogadores',' players',' joueurs'],[' humanos',' humans',' humains'],[' humano',' human',' humain'],[' no total',' in total',' au total'],
+ ['Mata-mata','Deathmatch','Match à mort'],
  ['Pistola','Pistol','Pistolet'],['Fuzil','Rifle','Fusil'],['Escopeta','Shotgun','Fusil à pompe'],['Submetralhadora','SMG','Pistolet-mitrailleur'],
 ];
 const _lead=/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*?)(\s*)$/;
@@ -763,9 +792,10 @@ function genMap(seed){
     bocas.push({x:x+.5,y:y+.5,k:k+1,name:BOCA_NAMES[k],owner:0,cap:0,capTeam:0,contested:false});
   });
   bocas[0].owner=1;bocas[1].owner=2;bocas[4].owner=3;
+  if(GM==='online'){bocas.forEach(b=>b.owner=0);if(NT>=1)bocas[0].owner=1;if(NT>=2)bocas[1].owner=2;if(NT>=3)bocas[4].owner=3;if(NT>=4)bocas[2].owner=4;}
   fixDoors();
   // barricadas de cobertura (sem fechar beco nem porta)
-  const nearSpawn=(x,y)=>[1,2,3].some(t=>Math.hypot(TEAMS[t].spawn[0]-x,TEAMS[t].spawn[1]-y)<5);
+  const nearSpawn=(x,y)=>[1,2,3,4].some(t=>TEAMS[t]&&Math.hypot(TEAMS[t].spawn[0]-x,TEAMS[t].spawn[1]-y)<5);
   let placed=0;
   for(let k=0;k<900&&placed<140;k++){
     const x=3+((rnd()*(W-6))|0),y=3+((rnd()*68)|0),i=idx(x,y);
@@ -846,7 +876,7 @@ function hitTile(i,dmg){
   if(crHp[i]<=0)breakTile(i);else if(T[i]===CR&&crHp[i]<55)WTI[i]=TX_CRD;
 }
 function breakTile(i){
-  const x=i%W,y=(i/W)|0;
+  const x=i%W,y=(i/W)|0;if(GM==='online')netEv('tile',{i});
   T[i]=G;WTI[i]=0;FTI[i]=ZN[i]===5?11:ZN[i]===4?4:3;REACH[i]=1;crHp[i]=0;
   puff(x+.5,y+.5,0.9,'dust',12);
   if(player){const d=Math.hypot(x+.5-player.x,y+.5-player.y);if(d<24)sfx('break',clamp(1.2-d/20,0.15,1));}
@@ -1685,11 +1715,11 @@ function renderSprites(){
   for(const b of (SHOWP?bots.concat([player]):bots)){
     if(b.under)continue;
     const SPS=(MODE==='sf'||b.lookSF)?SP.sf:SP.p,lk=b.look||b.team,sc=b.scale||1;
-    if(b.dead){if(time-b.deadT<4)addSpr(b.x,b.y,b.z||0,(b.isP&&MODE!=='sf'?playerSet(b.team):SPS[lk][b.skin]).dead,0.42*sc,false,b,'dead');continue;}
+    if(b.dead){if(time-b.deadT<4)addSpr(b.x,b.y,b.z||0,(b.isP&&MODE!=='sf'&&GM!=='online'?playerSet(b.team):SPS[lk][b.skin]).dead,0.42*sc,false,b,'dead');continue;}
     if(b.down){addSpr(b.x,b.y,b.z||0,SPS[lk][b.skin].dead,0.42,false,b,'down');continue;}
     const fx=Math.cos(b.a),fy=Math.sin(b.a);
     const along=fx*cam.dX+fy*cam.dY,right=fx*(-cam.dY)+fy*cam.dX;
-    const set=b.isP&&MODE!=='sf'?playerSet(b.team):(allySet(b)||SPS[lk][b.skin]);
+    const set=b.isP&&MODE!=='sf'&&GM!=='online'?playerSet(b.team):(GM==='online'?SPS[lk][b.skin]:allySet(b)||SPS[lk][b.skin]);
     let view,flip=false;
     if(along>0.62)view='back';else if(along<-0.62)view='front';else{view='side';flip=right>0;}
     let pose=0;
@@ -1940,6 +1970,7 @@ function spawnPoint(e){
   return q?{x:q.x+.5,y:q.y+.5}:(p||{x:W/2,y:H/2});
 }
 function spawnPoint0(e){
+  if(GM==='online'){const p=onlSpawn(e);if(p)return p;const sp=TEAMS[e.team].spawn;return{x:sp[0]+.5,y:sp[1]+.5};}
   if(GM==='br'&&BR)return brSpawn(e);
   if(GM==='horda'&&!e.horde&&bocas[0]){const b=bocas[0];return randFree(b.x,b.y,1.5,4.5)||{x:b.x,y:b.y};}
   if(MODE==='sf'){
@@ -1961,6 +1992,7 @@ function currentObjective(){
   return best;
 }
 function faceObjective(){
+  if(GM==='online'){onlFaceEnemy();return;}
   if(GM==='treino'){player.a=-Math.PI/2;lastA=player.a;return;}
   if(GM==='horda'){player.a=Math.atan2(40-player.y,56-player.x);lastA=player.a;return;}
   if(MODE==='sf'||GM==='br'){player.a=Math.atan2((GAS.on?GAS.cy:29.5)-player.y,(GAS.on?GAS.cx:35.5)-player.x);lastA=player.a;return;}
@@ -1976,7 +2008,7 @@ const UPG_PRICE=[300,800,1800];
 const upL=k=>GM==='treino'||!PROF.up?0:(PROF.up[k]|0);
 function applyUpgrades(e){if(!e||!e.isP)return;e.armor=Math.max(e.armor,25*upL('colete'));e.gren=Math.min(5,e.gren+upL('gren'));}
 function respawn(e){
-  if(e.out)return;
+  if(e.out)return;if(GM==='online')netEv('spawn',{id:e.slot});
   e.hp=100;e.armor=0;e.wep='pistola';e.mag=WEP.pistola.mag;e.res=0;e.reload=0;e.dead=false;e.under=false;e.prot=2.2;e.sprint=0;e.hurtT=0;
   e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.sb=0;e.climb=null;e.carry=null;if(e.isP){RB=0;}
   if(MODE==='sf')applyLoadout(e);
@@ -2025,12 +2057,12 @@ function shoot(e,ang,extra,opt){
   const sil=!!(e.att&&e.att.sil);
   e.cd=w.rate*(fury?0.7:1);e.mag--;if(!sil)e.lastShot=time;e.flash=sil?0.03:0.08;
   const n=w.pellets||1;let spread=w.spread+(extra||0);
-  if(e.isP){spread*=1-(w.scope?0.97:0.65)*e.adsT;if(e.crouch)spread*=0.7;if(e.att&&e.att.mira)spread*=0.75;if(e.att&&e.att.grip)spread*=0.88;ST.shots++;}
+  if(e.isP||e.hum){spread*=1-(w.scope?0.97:0.65)*e.adsT;if(e.crouch)spread*=0.7;if(e.att&&e.att.mira)spread*=0.75;if(e.att&&e.att.grip)spread*=0.88;if(e.isP)ST.shots++;}
   else if(w.scope)spread=0.012+(extra||0)*0.7;
   const tot=new Map(),hzM=new Map();
   for(let k=0;k<n;k++){
     const a=ang+(R()*2-1)*spread,dx=Math.cos(a),dy=Math.sin(a);
-    const vs=e.isP?(e.pitch||0)+(R()*2-1)*spread*0.7:null;
+    const vs=(e.isP||e.hum)?(e.pitch||0)+(R()*2-1)*spread*0.7:null;
     const wd=rayWall(e.x,e.y,dx,dy,w.range);
     let hit=null,ht=wd;
     for(const o of ENTS){
@@ -2038,7 +2070,7 @@ function shoot(e,ang,extra,opt){
       const ox=o.x-e.x,oy=o.y-e.y,t=ox*dx+oy*dy;
       if(t<0.1||t>ht)continue;
       if(Math.abs(ox*dy-oy*dx)<0.36){
-        if(vs!==null){const zz=EYE+vs*t,oz=o.z||0,hh=(o.down?0.5:o.crouch?1.35:1.85)*(o.scale||1);if(zz<oz-0.08||zz>oz+hh+0.12)continue;hzM.set(o,zz-oz);}
+        if(vs!==null){const zz=(e.isP?EYE:(e.z||0)+(e.crouch?1.2:1.6))+vs*t,oz=o.z||0,hh=(o.down?0.5:o.crouch?1.35:1.85)*(o.scale||1);if(zz<oz-0.08||zz>oz+hh+0.12)continue;hzM.set(o,zz-oz);}
         hit=o;ht=t;}
     }
     const vt=vehRay(e.x,e.y,dx,dy,ht);
@@ -2055,11 +2087,12 @@ function shoot(e,ang,extra,opt){
   }
   for(const [o,d0] of tot){
     let dmg=d0,head=false;
-    if(e.isP&&hzM.has(o)&&hzM.get(o)>1.52*(o.scale||1)&&n===1){dmg*=1.9;head=true;}
+    if((e.isP||e.hum)&&hzM.has(o)&&hzM.get(o)>1.52*(o.scale||1)&&n===1){dmg*=1.9;head=true;}
     else if(e.isP&&opt&&opt.precise&&opt.tg===o&&n===1&&R()<(e.adsT>0.5?(w.scope?0.9:0.8):0.5)){dmg*=1.9;head=true;}
     if(e.isP){ST.hits++;nums.push({x:o.x,y:o.y,z:1.95,v:Math.round(dmg),head,t:0.9,ox:(R()-0.5)*0.5});}
-    damage(o,dmg,e,{head});
+    if(!ONLINE.client)damage(o,dmg,e,{head});
   }
+  if(GM==='online')netEv('shot',{id:e.slot,a:+ang.toFixed(3),w:e.wep});
   if(e.isP){VMkick();if(sil)sfx('sil',e.wep==='escopeta'||e.wep==='precisao'?1:0.8);else sfx(e.wep==='smg'?'smg':e.wep==='fuzil'?'rifle':e.wep==='escopeta'?'shotgun':e.wep==='precisao'?'sniper':'pistol');shake=Math.max(shake,(e.wep==='fuzil'?0.05:e.wep==='pistola'?0.08:0.16)*(e.att&&e.att.grip?0.55:1));CAM.kick+=(e.wep==='fuzil'?0.6:e.wep==='pistola'?0.8:1.6)*(e.att&&e.att.grip?0.55:1);if(e.wep==='escopeta')VM.pump=0.55;if(e.wep==='precisao')VM.pump=0.7;}
   else if(player){const dd=Math.hypot(e.x-player.x,e.y-player.y);if(dd<28){const rel=wrapA(Math.atan2(e.y-player.y,e.x-player.x)-player.a);sfx('far',clamp(1.3-dd/22,0.12,1),Math.sin(rel));}}
   if(e.mag<=0)startReload(e);
@@ -2069,6 +2102,7 @@ function damage(e,dmg,by,opt){
   if(e.shieldT>0&&by&&by!==e&&!(opt&&opt.gren)&&Math.abs(wrapA(Math.atan2(by.y-e.y,by.x-e.x)-e.a))<1.25){dmg*=0.2;puff(e.x+Math.cos(e.a)*0.4,e.y+Math.sin(e.a)*0.4,1.2,'dust',2);if(e.isP)sfx('bounce',0.6);}
   if(e.armor>0){const a=Math.min(e.armor,dmg*0.5);e.armor-=a;dmg-=a;}
   e.hp-=dmg;e.lastHurt=time;e.hurtT=0.1;
+  if(GM==='online')netEv('hit',{id:e.slot,by:by&&by.slot,d:Math.round(dmg),hp:Math.max(0,Math.round(e.hp))});
   if(e.isP){hitFlash=Math.min(0.55,hitFlash+0.22);if(by&&by!==e)hurtDirs.push({a:Math.atan2(by.y-e.y,by.x-e.x),t:1.3});sfx('hurt',0.7);vib(Math.round(clamp(dmg*2.2,25,90)));}
   else{
     if(by===player){hitMark=0.16;vib(opt&&opt.head?25:12);sfx(opt&&opt.head?'head':'hit');if(e.dummy&&e.dummy.kind==='pop'&&!e.dummy.hit&&TRN){e.dummy.hit=true;TRN.react.push(time-e.dummy.shownAt);}}
@@ -2109,6 +2143,7 @@ const DC={};
 function die(e,k,opt){
   {const c=opt&&opt.gas?'gas':opt&&opt.gren?'gren':opt&&opt.knife?'knife':k?(k.isP?'player':'bullet'):'none';DC[c]=(DC[c]||0)+1;}
   e.down=false;if(e.carry)ctfDrop(e,e.carry);
+  if(GM==='online')netEv('kill',{v:e.slot,k:k&&k!==e?k.slot:-1,w:k&&k.wep,head:!!(opt&&opt.head),how:opt&&opt.gren?'gren':opt&&opt.knife?'knife':opt&&opt.gas?'gas':'gun'});
   e.dead=true;e.hp=0;e.deadT=time;e.rt=e.isP?4:6+R()*3;e.deaths++;e.under=false;e.ai.path=[];e.ads=false;e.shieldT=0;
   if(MODE==='sf'){e.lives--;if(e.lives<=0){e.out=true;e.rt=1e9;}else e.rt=e.isP?5:6;}
   if(GM==='horda'){e.rt=1e9;e.out=true;}
@@ -2131,7 +2166,7 @@ function die(e,k,opt){
 let deathInfo=null;
 function creditKill(e,k,opt,downed){
   const byOther=k&&k!==e,verb=downed?'derrubou':'abateu';
-  if(byOther){k.kills++;if(GM!=='ctf')pts[k.team]+=3;}
+  if(byOther){k.kills++;if(GM==='online'&&ROOM.rule==='tdm')pts[k.team]+=1;else if(GM!=='ctf')pts[k.team]+=3;}
   const how=opt&&opt.knife?' (facada)':opt&&opt.gren?' (granada)':opt&&opt.head?' (na cabeça)':'';
   if(opt&&opt.gas)pushFeed(`${e.name} [${TEAMS[e.team].short}] sufocou no gás`,'#9ef01a');
   else if(byOther)pushFeed(`${k.name+' ['+TEAMS[k.team].short+']'} ${verb} ${e.name} [${TEAMS[e.team].short}]${how}`,TEAMS[k.team].color);
@@ -2237,6 +2272,7 @@ function think(e){
   }
   if(GM==='ctf'&&CTF){thinkCTF(e);return;}
   if(MODE==='sf'||GM==='br'){thinkSF(e);return;}
+  if(GM==='online'&&ROOM.rule==='tdm'){thinkTDM(e);return;}
   if(ai.phase){ai.think=0.5;return;}
   if(e.hp<30+25*AIQ){const it=nearestItem(e,8+16*AIQ,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
   if((ai.mode==='loot'||ai.mode==='perch')&&ai.path.length){ai.think=0.5;return;}
@@ -2320,8 +2356,9 @@ function botAbility(e){
     else if(e.team===4&&inC){e.shieldT=6;e.abilCd=22+R()*6;}
     return;
   }
-  if(e.team===1&&e.ai.path.length>12){e.sprint=3;e.abilCd=16;}
-  else if(e.team===2&&e.hp<50){e.hp=Math.min(100,e.hp+40);e.armor=Math.min(100,e.armor+40);e.abilCd=25;}
+  const bt=GM==='online'?(e.team%2?1:2):e.team;
+  if(bt===1&&e.ai.path.length>12){e.sprint=3;e.abilCd=16;}
+  else if(bt===2&&e.hp<50){e.hp=Math.min(100,e.hp+40);e.armor=Math.min(100,e.armor+40);e.abilCd=25;}
 }
 function updateBot(e,dt){
   const ai=e.ai,ox=e.x,oy=e.y;
@@ -2334,6 +2371,7 @@ function updateBot(e,dt){
     if(m&&md>1.1){moveXY(e,(m.x-e.x)/md,(m.y-e.y)/md,0.7,dt);e.a=Math.atan2(m.y-e.y,m.x-e.x);}
     e.spd=0;return;}
   if(e.hp<100&&time-e.lastHurt>5)e.hp=Math.min(100,e.hp+7*dt);
+  if(e.hum){remoteStep(e,dt,ox,oy);return;}
   if(e.blindT>0){e.blindT-=dt;ai.tgt=null;if(!ai.wa||R()<0.03)ai.wa=R()*TAU;moveXY(e,Math.cos(ai.wa),Math.sin(ai.wa),BSPEED*0.4,dt);e.a+=dt*2.5;e.spd=1;e.walk+=dt*2;return;}
   ai.think-=dt;ai.grenCd-=dt;
   if(ai.think<=0)think(e);
@@ -2377,11 +2415,12 @@ function spawnItem(){
   let iz=0;
   if(UPPER.length&&GM!=='horda'&&R()<0.38){const u=UPPER[(R()*UPPER.length)|0];if(!items.some(o=>Math.abs(o.x-(u.i%W+.5))<.5&&Math.abs(o.y-((u.i/W)|0)-.5)<.5)){i=u.i;iz=Lz(u.b,u.L);}}
   items.push({x:(i%W)+.5,y:((i/W)|0)+.5,t,ph:R()*TAU,z:iz});
+  if(GM==='online')netEv('item',{i:items.length-1,t,x:(i%W)+.5,y:((i/W)|0)+.5,z:iz});
 }
 function applyItem(e,t){
   if(WKEY[t]){const wn=WKEY[t];if(e.prim&&e.prim!==wn)return false;return giveWeapon(e,wn,WAMMO[t]);}
   if(t==='M'){if(!e.prim)return false;const add=AMMO_ADD[e.prim];if(e.wep===e.prim){if(e.res>=150)return false;e.res=Math.min(150,e.res+add);}else{const st=e.store[e.prim]||{mag:0,res:0};if(st.res>=150)return false;st.res=Math.min(150,st.res+add);e.store[e.prim]=st;}return true;}
-  if(t==='A'){if(!e.isP)return false;return giveAtt(e);}
+  if(t==='A'){if(!e.isP&&!e.hum)return false;return giveAtt(e);}
   if(t==='K'){if(e.hp>=100)return false;e.hp=Math.min(100,e.hp+45);return true;}
   if(t==='C'){if(e.armor>=100)return false;e.armor=Math.min(100,e.armor+60);return true;}
   if(t==='G'){if(e.gren>=4)return false;e.gren=Math.min(4,e.gren+2);return true;}
@@ -2391,6 +2430,7 @@ function checkPickups(){
   for(const e of ENTS){if(e.dead||e.under||e.down)continue;
     for(let k=items.length-1;k>=0;k--){const it=items[k];
       if(Math.abs(it.x-e.x)<0.65&&Math.abs(it.y-e.y)<0.65&&Math.abs((e.z||0)-(it.z||0))<0.8&&applyItem(e,it.t)){
+        if(GM==='online')netEv('pick',{id:e.slot,i:k,t:it.t});
         if(e.isP){say(ITEMMSG[it.t],1.2,'#9ef01a');sfx('pick');}
         items.splice(k,1);}}
     if(supply&&supply.land<=0&&Math.hypot(supply.x-e.x,supply.y-e.y)<0.9){
@@ -2407,13 +2447,13 @@ function updateBocas(dt){
   for(const b of bocas){
     const cnt=[0,0,0,0];
     for(const e of ENTS)if(!e.dead&&!e.under&&!e.down&&Math.hypot(e.x-b.x,e.y-b.y)<3)cnt[e.team]++;
-    const pres=[];for(let t=1;t<=3;t++)if(cnt[t])pres.push(t);
+    const pres=[];for(let t=1;t<=4;t++)if(cnt[t])pres.push(t);
     b.contested=pres.length>1;
     if(pres.length===1&&b.owner!==pres[0]){
       const t=pres[0];if(b.capTeam!==t){b.capTeam=t;b.cap=0;if(player&&b.owner===player.team&&t!==player.team)radio(player,'flag');}
       b.cap+=dt*(1+Math.min(2,cnt[t]-1)*0.35);
       if(b.cap>=CAPT){
-        const prev=b.owner;b.owner=t;b.cap=0;b.capTeam=0;
+        const prev=b.owner;b.owner=t;b.cap=0;b.capTeam=0;netEv('boca',{k:b.k,team:t});
         pushFeed(`${TEAMS[t].short} tomou a bandeira ${b.k} (${b.name})`,TEAMS[t].color);
         if(player){if(t===player.team){bigMsg('BANDEIRA TOMADA!',TEAMS[t].color,b.name);sfx('cap');if(!player.dead&&Math.hypot(player.x-b.x,player.y-b.y)<3.2){ST.caps++;medal('BANDEIRA','#57cc99',150);missionEvent('cap');}}else if(prev===player.team){bigMsg('PERDEMOS A BANDEIRA',TEAMS[t].color,b.name);sfx('lost');}}
       }
@@ -2428,7 +2468,7 @@ let HORDE=null;
 const HB={1:0,2:1,3:4},HCAP=12;
 // ---- Rei do Morro: uma coroa só, que muda de lugar ----
 let HILL=null;const RWIN=300,HILL_T=45;
-const winPts=()=>GM==='rei'?RWIN:GM==='ctf'?CTF_GOAL:WIN;
+const winPts=()=>GM==='online'?ROOM.limit:GM==='rei'?RWIN:GM==='ctf'?CTF_GOAL:WIN;
 function setupHill(){
   const H=HILL={all:bocas.slice(),cells:[],i:-1,t:0,b:null,mine:0};
   for(let k=0;k<H.all.length;k++)H.cells.push([]);
@@ -2482,7 +2522,7 @@ function setupCTF(){
       const up=candU.length&&R()<0.4,cu=up?candU[(R()*candU.length)|0]:null,i=up?cu.i:cand[(R()*cand.length)|0],x=i%W+.5,y=((i/W)|0)+.5,d=Math.hypot(x-sp[0],y-sp[1]);
       if(d<14||d>34)continue;
       if(flags.some(f=>f&&Math.hypot(f.hx-x,f.hy-y)<30))continue;
-      if([1,2,3].some(u=>u!==t&&Math.hypot(TEAMS[u].spawn[0]-x,TEAMS[u].spawn[1]-y)<22))continue;
+      if([1,2,3,4].some(u=>u!==t&&TEAMS[u]&&Math.hypot(TEAMS[u].spawn[0]-x,TEAMS[u].spawn[1]-y)<22))continue;
       best={x,y,z:up?cu.z:0};
     }
     if(!best){const i=cand[(R()*cand.length)|0];best={x:i%W+.5,y:((i/W)|0)+.5};}
@@ -2881,6 +2921,162 @@ function thinkSF(e){
   const pz=zonePoint(0.7);if(pz&&goTo(e,pz.x,pz.y)){ai.mode='roam';ai.think=2+R()*2;return;}
   ai.think=0.5;
 }
+// ================= ONLINE (prévia): salas, 3 mapas, equipes até 20 e API para a camada de rede =================
+// Nada aqui abre conexão. O jogo roda local, mas já separa quem é humano de quem é bot, tem semente fixa por mapa,
+// entrada remota por comando, fotografia do estado (snapshot) e fila de eventos. A rede é plugada por fora em window.GuerraOnline.
+const ONL_LIM={total:20,maxBots:null};   // máx. de jogadores no mapa (humanos+bots). maxBots=null: bots preenchem o que faltar
+const ONL_RULES={tdm:{name:'Mata-mata',ic:'☠️',txt:'a equipe com mais abates vence'},dom:{name:'Domínio',ic:'🚩',txt:'domine as 5 bocas'}};
+const ONL_MAPS={
+  morro:{name:'Morro do Cruzeiro',ic:'🏘️',txt:'favela grande · blindado no centro',gen:'map',seed:7301,var:'classico',tod:'tarde',rules:['tdm','dom'],veh:true,items:24,supplyT:55,
+    spawns:{2:[[6,6],[104,68]],3:[[6,6],[105,6],[104,68]],4:[[6,6],[105,6],[104,68],[6,70]]}},
+  feira:{name:'Feira da Vila',ic:'🍉',txt:'barracas que quebram · manhã',gen:'map',seed:4417,var:'feira',tod:'dia',rules:['tdm','dom'],veh:false,items:30,supplyT:45,
+    spawns:{2:[[6,6],[104,68]],3:[[6,6],[105,6],[104,68]],4:[[6,6],[105,6],[104,68],[6,70]]}},
+  arena:{name:'Arena do Quartel',ic:'🏟️',txt:'compacta · suprimentos a cada 30 s',gen:'arena',seed:9923,var:'classico',tod:'tarde',rules:['tdm'],veh:false,items:18,supplyT:30,
+    spawns:{2:[[6,6],[65,53]],3:[[6,6],[65,6],[65,53]],4:[[6,6],[65,6],[6,53],[65,53]]}}};
+const TEAMS_ONL_DEF=[null,   // as cores acompanham os uniformes dos sprites de soldado
+  {name:'Verdes',short:'VRD',color:'#4caf50'},{name:'Azuis',short:'AZL',color:'#4895ef'},
+  {name:'Amarelos',short:'AMR',color:'#e9c46a'},{name:'Vermelhos',short:'VRM',color:'#ef476f'}];
+let TEAMS_ONL=[null];
+const ROOM_DEF={map:'morro',rule:'tdm',mode:'vs',teams:2,perTeam:5,humans:1,time:480,team:1,seed:1};
+let ROOM=Object.assign({limit:40},ROOM_DEF);
+let ONL_SLOTS=[],NETEV=[],ONL_TICK=0;
+function onlTeams(n,mapId){
+  const M=ONL_MAPS[mapId],sp=M.spawns[n];TEAMS_ONL=[null];
+  for(let t=1;t<=n;t++){const d=TEAMS_ONL_DEF[t];
+    TEAMS_ONL.push({name:d.name,short:d.short,color:d.color,spawn:sp[t-1].slice(),base:'base '+d.name.toLowerCase(),
+      ab:t%2?'Corre-corre':'Reforço',abTxt:t%2?'corre 80% mais rápido por 3 s':'cura você e os aliados perto e dá colete',abCd:12});}
+  return TEAMS_ONL;
+}
+// valida/limita a configuração da sala (a rede pode chamar isto para validar o que veio do lobby)
+function normRoom(r){
+  const o=Object.assign({},ROOM_DEF,r||{}),n=v=>Number.isFinite(+v)?Math.floor(+v):0;
+  if(!ONL_MAPS[o.map])o.map='morro';const M=ONL_MAPS[o.map];
+  if(!M.rules.includes(o.rule))o.rule=M.rules[0];
+  o.mode=o.mode==='coop'?'coop':'vs';
+  o.teams=clamp(n(o.teams)||2,2,4);
+  o.perTeam=clamp(n(o.perTeam)||1,1,Math.floor(ONL_LIM.total/o.teams));
+  o.total=o.teams*o.perTeam;
+  const maxH=o.mode==='coop'?o.perTeam:o.total;   // co-op: todos os humanos no mesmo time, contra bots
+  let h=clamp(n(o.humans)||1,1,maxH);
+  if(ONL_LIM.maxBots!=null)h=clamp(h,Math.min(maxH,o.total-ONL_LIM.maxBots),maxH);
+  o.humans=h;o.bots=o.total-h;
+  o.team=clamp(n(o.team)||1,1,o.teams);
+  o.time=clamp(n(o.time)||480,120,1800);
+  o.limit=clamp(n(o.limit)||(o.rule==='dom'?300:40),10,999);
+  o.seed=n(o.seed)||1;
+  return o;
+}
+// distribui os lugares: quem é humano e quem é bot, por equipe
+function buildSlots(r){
+  const cnt=Array(r.teams+1).fill(0);
+  for(let k=0;k<r.humans;k++){
+    let t=r.mode==='coop'?r.team:((r.team-1+k)%r.teams)+1;
+    if(cnt[t]>=r.perTeam){t=0;for(let q=1;q<=r.teams;q++)if(cnt[q]<r.perTeam&&(r.mode!=='coop'||q===r.team)){t=q;break;}}
+    if(t)cnt[t]++;
+  }
+  const slots=[];let id=0;
+  for(let t=1;t<=r.teams;t++)for(let k=0;k<r.perTeam;k++)slots.push({id:id++,team:t,human:k<cnt[t],local:false});
+  const loc=slots.find(s=>s.team===r.team&&s.human);if(loc){loc.local=true;
+    // o jogador local é sempre o lugar 0, para o id dele não mudar
+    const z=slots[0];if(z!==loc){const a=z.id;z.id=loc.id;loc.id=a;slots.sort((p,q)=>p.id-q.id);}}
+  return slots;
+}
+function netEv(type,d){if(GM!=='online')return;d=d||{};d.e=type;d.tk=ONL_TICK;NETEV.push(d);if(NETEV.length>400)NETEV.shift();}
+const entSlot=id=>ENTS.find(e=>e.slot===id)||null;
+// ---- bots do Mata-mata: caçam, pegam item, sobem andares e atacam a base inimiga (não há bocas) ----
+function thinkTDM(e){
+  const ai=e.ai;
+  if(e.hp<50){const it=nearestItem(e,14,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
+  if((ai.mode==='loot'||ai.mode==='perch')&&ai.path.length){ai.think=0.5;return;}
+  const it=nearestItem(e,7);if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y,lvOf(it.z||0))&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
+  if(supply&&supply.land<=0&&Math.hypot(supply.x-e.x,supply.y-e.y)<25&&goTo(e,supply.x,supply.y)&&ai.path.length){ai.mode='supply';ai.think=1;return;}
+  const lead=squadLeader(e.team);
+  if(lead&&lead!==e&&e.role!=='roam'&&Math.hypot(lead.x-e.x,lead.y-e.y)>7){const a=R()*TAU;if(goTo(e,lead.x+Math.cos(a)*2,lead.y+Math.sin(a)*2,lvOf(lead.z||0))){ai.mode='squad';ai.think=1+R()*0.6;return;}}
+  if(ai.mode==='hunt'&&ai.path.length>2){ai.think=1;return;}
+  let best=null,bd=50;
+  for(const o of ENTS){if(o.team===e.team||o.dead||o.under)continue;if(!(o.spot[e.team]>0)&&time-o.lastShot>2.5)continue;const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;best=o;}}
+  if(best&&goTo(e,best.x+(R()-.5)*3,best.y+(R()-.5)*3,lvOf(best.z||0))){ai.mode='hunt';ai.think=1.5+R();return;}
+  if(AIQ>0.3&&UPPER.length&&e.role!=='atk'&&R()<0.3){const sp=TEAMS[e.team].spawn,pc=perchNear(e.role==='def'?sp[0]:e.x,e.role==='def'?sp[1]:e.y,16);if(pc&&goTo(e,pc.x,pc.y,pc.lv)&&ai.path.length){ai.mode='perch';ai.think=2.5+R()*2.5;return;}}
+  if(ai.mode==='roam'&&ai.path.length>2){ai.think=1;return;}
+  // sem inimigo à vista: vai em direção à base de uma equipe inimiga (sempre rodando o mapa)
+  const foes=[];for(let t=1;t<=NT;t++)if(t!==e.team)foes.push(t);
+  for(let k=0;k<4;k++){const ft=foes[(R()*foes.length)|0],sp=TEAMS[ft].spawn,pt=randFree(sp[0]+.5,sp[1]+.5,e.role==='def'?8:0,e.role==='def'?22:16);
+    if(pt&&goTo(e,pt.x,pt.y)){ai.mode='roam';ai.think=2+R()*2;return;}}
+  ai.think=0.5;
+}
+// ---- humano remoto: o corpo é um bot do motor, mas quem manda é o comando vindo da rede ----
+const BTN={FIRE:1,ADS:2,CROUCH:4,SPRINT:8,RELOAD:16,GRENADE:32,SWITCH:64,ABILITY:128};
+function remoteStep(e,dt,ox,oy){
+  const c=e.cmd||(e.cmd={mv:0,st:0,yaw:e.a,pitch:0,btn:0}),B=c.btn|0,P=e.bprev|0;e.bprev=B;
+  const edge=m=>(B&m)&&!(P&m);
+  e.a=Number.isFinite(c.yaw)?c.yaw:e.a;e.pitch=clamp(+c.pitch||0,-0.62,0.62);
+  e.crouch=!!(B&BTN.CROUCH);e.ads=!!(B&BTN.ADS);e.adsT+=((e.ads?1:0)-e.adsT)*Math.min(1,dt*8);
+  const run=!!(B&BTN.SPRINT)&&!e.crouch;e.runT=run?(e.runT||0)+dt:0;
+  const mv=clamp(+c.mv||0,-1,1),st=clamp(+c.st||0,-1,1),ca=Math.cos(e.a),sa=Math.sin(e.a);
+  let vx=ca*mv-sa*st,vy=sa*mv+ca*st;const L=Math.hypot(vx,vy);
+  if(L>0.01){if(L>1){vx/=L;vy/=L;}
+    const sp=PSPEED*(run?1.35:1)*(e.sprint>0?1.8:1)*(e.crouch?0.55:1)*(1-0.4*e.adsT)*(e.carry?0.93:1)*(e.shieldT>0?0.8:1);
+    pMove(e,vx/Math.max(1,L),vy/Math.max(1,L),sp*Math.min(1,L),dt);}
+  const mvd=Math.hypot(e.x-ox,e.y-oy);e.spd=mvd/dt;e.walk+=mvd*2.4;
+  if(edge(BTN.RELOAD))startReload(e);
+  if(edge(BTN.GRENADE)&&e.gren>0)throwGrenade(e,e.a,9);
+  if(edge(BTN.SWITCH)){const ks=['pistola'].concat(Object.keys(e.store).filter(k=>k!=='pistola'));if(ks.length>1){const i=ks.indexOf(e.wep);switchWep(e,ks[(i+1)%ks.length]);}}
+  if(edge(BTN.ABILITY)&&e.abilCd<=0){const t=e.team%2?1:2;if(t===1){e.sprint=3;e.abilCd=12;}else{e.hp=Math.min(100,e.hp+40);e.armor=Math.min(100,e.armor+50);e.abilCd=20;}}
+  if((B&BTN.FIRE)&&e.cd<=0&&e.reload<=0){if(e.mag>0)shoot(e,e.a,0);else startReload(e);}
+  if(!Number.isFinite(e.x)||!Number.isFinite(e.y))respawn(e);
+}
+const onlSpawn=e=>{
+  const sp=TEAMS[e.team].spawn,rad=2+ROOM.perTeam*0.6;
+  for(let k=0;k<6;k++){const p=randFree(sp[0]+.5,sp[1]+.5,0,rad+k*2);if(p&&(k>4||!enemyNear(p.x,p.y,e.team,7)))return p;}
+  return null;
+};
+function onlFaceEnemy(){const ft=player.team%NT+1,sp=TEAMS[ft].spawn;player.a=Math.atan2(sp[1]-player.y,sp[0]-player.x);lastA=player.a;}
+// fotografia do estado: é o que o servidor envia e o cliente aplica
+function onlSnapshot(){
+  return{tick:ONL_TICK,t:+time.toFixed(3),left:+matchT.toFixed(2),pts:pts.slice(0,NT+1).map(v=>+v.toFixed(1)),rule:ROOM.rule,
+    ents:ENTS.map(e=>({id:e.slot,team:e.team,name:e.name,hum:!!e.hum||e===player||!!(ONL_SLOTS[e.slot]&&ONL_SLOTS[e.slot].human),
+      x:+e.x.toFixed(2),y:+e.y.toFixed(2),z:+(e.z||0).toFixed(2),a:+e.a.toFixed(3),pitch:+(e.pitch||0).toFixed(2),
+      hp:Math.round(e.hp),armor:Math.round(e.armor),wep:e.wep,mag:e.mag,res:e.res,gren:e.gren,reload:e.reload>0,
+      dead:!!e.dead,down:!!e.down,crouch:!!e.crouch,ads:!!e.ads,kills:e.kills,deaths:e.deaths,prot:e.prot>0,carry:!!e.carry,rt:e.dead?+Math.max(0,e.rt).toFixed(1):0})),
+    items:items.map((q,i)=>({i,t:q.t,x:q.x,y:q.y,z:q.z||0})),
+    gren:grenades.map(g=>({x:+g.x.toFixed(2),y:+g.y.toFixed(2),z:+g.z.toFixed(2),k:g.kind,t:+g.t.toFixed(2),o:g.owner&&g.owner.slot})),
+    bocas:bocas.map(b=>({k:b.k,owner:b.owner,cap:+b.cap.toFixed(2),capTeam:b.capTeam})),
+    veh:VEH?{x:VEH.x,y:VEH.y,a:VEH.a,hp:Math.round(VEH.hp),dead:VEH.dead}:null,
+    supply:supply?{x:supply.x,y:supply.y,land:+supply.land.toFixed(2)}:null};
+}
+// aplica a fotografia (modo cliente): posiciona os corpos e o resto do placar; sem simular decisões
+function onlApply(s){
+  if(!s||!s.ents)return false;
+  for(const q of s.ents){const e=entSlot(q.id);if(!e)continue;
+    e.team=q.team;e.x=q.x;e.y=q.y;e.z=q.z;e.hp=q.hp;e.armor=q.armor;e.wep=q.wep;e.mag=q.mag;e.res=q.res;e.gren=q.gren;
+    e.dead=q.dead;e.down=q.down;e.crouch=q.crouch;e.kills=q.kills;e.deaths=q.deaths;e.prot=q.prot?1:0;e.reload=q.reload?0.5:0;
+    if(e!==player){e.a=q.a;e.pitch=q.pitch;e.ads=q.ads;}
+    if(q.dead&&!e.deadT)e.deadT=time;e.rt=q.rt;}
+  if(Array.isArray(s.pts))for(let i=0;i<s.pts.length;i++)pts[i]=s.pts[i];
+  if(typeof s.left==='number')matchT=s.left;
+  if(Array.isArray(s.items)){items=s.items.map(q=>({x:q.x,y:q.y,t:q.t,z:q.z||0,ph:q.i*1.7}));}
+  if(Array.isArray(s.bocas))for(const q of s.bocas){const b=bocas.find(o=>o.k===q.k);if(b){b.owner=q.owner;b.cap=q.cap;b.capTeam=q.capTeam;}}
+  if(s.veh&&VEH){VEH.x=s.veh.x;VEH.y=s.veh.y;VEH.a=s.veh.a;VEH.hp=s.veh.hp;VEH.dead=s.veh.dead;}
+  return true;
+}
+const ONLINE={
+  client:false,                      // true = este jogo só mostra o que o servidor manda (sem IA, sem dano local)
+  get room(){return ROOM;},get slots(){return ONL_SLOTS;},limits:ONL_LIM,maps:ONL_MAPS,rules:ONL_RULES,BTN,
+  normalize:normRoom,
+  // monta a sala e começa a partida local (o servidor chama com a configuração do lobby; team = equipe do jogador local)
+  start(cfg){const r=normRoom(cfg);CFG.mode='online';CFG.onl=Object.assign({},cfg||{});saveCfg();startMatch(r.team);return ROOM;},
+  // toma o lugar de um bot-reserva: vira humano remoto (corpo no motor, comandos pela rede)
+  claim(slotId,name){const e=entSlot(slotId);if(!e||e===player||!ONL_SLOTS[slotId]||!ONL_SLOTS[slotId].human)return false;
+    e.hum=true;e.cmd={mv:0,st:0,yaw:e.a,pitch:0,btn:0,seq:0};e.bprev=0;if(name)e.name=String(name).slice(0,14);e.ai.path=[];e.ai.tgt=null;e.escort=false;return true;},
+  release(slotId){const e=entSlot(slotId);if(!e||e===player)return false;e.hum=false;e.cmd=null;return true;},
+  // comando do humano remoto: {mv:-1..1 (frente), st:-1..1 (lado), yaw:rad, pitch:rad, btn:bitmask BTN}
+  input(slotId,cmd){const e=entSlot(slotId);if(!e||!e.hum||!cmd)return false;Object.assign(e.cmd,{mv:+cmd.mv||0,st:+cmd.st||0,yaw:+cmd.yaw,pitch:+cmd.pitch||0,btn:cmd.btn|0,seq:cmd.seq|0});return true;},
+  snapshot:onlSnapshot,apply:onlApply,
+  drainEvents(){const r=NETEV;NETEV=[];return r;},
+  step(dt){if(state!=='play')return false;ONL_TICK++;update(dt||1/30);return true;},
+  setSeed(s){RNG=mulberry((s|0)||1);}
+};
+window.GuerraOnline=ONLINE;
 function smokeCloud(g){smokes.push({x:g.x,y:g.y,r:3.4,t:11,pt:0});if(player&&Math.hypot(g.x-player.x,g.y-player.y)<25)sfx('throw',0.7);}
 function updateSmokes(dt){
   for(const s of smokes){s.t-=dt;s.pt-=dt;
@@ -2910,7 +3106,7 @@ function gFloor(x,y,z){const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix
 function gBlock(x,y,z){const ix=Math.floor(x),iy=Math.floor(y);if(ix<0||iy<0||ix>=W||iy>=H)return true;const t=T[iy*W+ix];return (t===WL&&z<BH[BID[iy*W+ix]]+PARAH)||t===RK||t===CT&&z<FLOORH||(t===CR&&z<CRH)||(t===BA&&z<2.1);}
 function throwGrenade(e,ang,sp,kind,free){
   if((!free&&e.gren<=0)||e.dead||e.under)return false;if(!free)e.gren--;
-  kind=kind||'frag';
+  kind=kind||'frag';if(GM==='online')netEv('gren',{id:e.slot,a:+ang.toFixed(3),k:kind,sp});
   grenades.push({x:e.x+Math.cos(ang)*0.35,y:e.y+Math.sin(ang)*0.35,z:(e.z||0)+1.45,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,vz:3.6,t:kind==='flash'?1.2:kind==='smoke'?1.0:1.9,owner:e,team:e.team,kind});
   if(e.isP){VM.throwT=0.5;sfx('throw');}
   else if(kind==='frag'&&player&&e.team!==player.team&&Math.hypot(e.x-player.x,e.y-player.y)<13)radio(player,'gren');
@@ -2938,7 +3134,7 @@ function explode(g){
     let dmg=125*Math.pow(1-d/RAD,0.7);
     if(o===g.owner)dmg*=0.5;else if(o.isP)dmg*=0.6;
     if(g.owner===player&&o!==player){nums.push({x:o.x,y:o.y,z:1.95,v:Math.round(dmg),head:false,t:0.9,ox:(R()-0.5)*0.5});hitMark=0.16;}
-    damage(o,GM==='br'&&g.owner&&!g.owner.isP&&!o.isP?dmg*0.45:dmg,g.owner,{gren:true});
+    if(!ONLINE.client)damage(o,GM==="br"&&g.owner&&!g.owner.isP&&!o.isP?dmg*0.45:dmg,g.owner,{gren:true});
   }
   booms.push({x:g.x,y:g.y,t:0.55});
   if(VEH&&!VEH.dead&&g.team!==3){const dv=Math.hypot(VEH.x-g.x,VEH.y-g.y);if(dv<4.5)damageVehicle(300*(1-dv/4.5),g.owner);}
@@ -2978,7 +3174,7 @@ const mouse={down:false,locked:false};
 let joy={x:0,y:0},fireHeld=false,pulseFire=false,fireBuf=0,nearWpn=null;
 function useAbility(){
   if(!player||player.dead||player.down||player.abilCd>0||state!=='play'||paused||introT>0)return;
-  const t=player.team;
+  const t=GM==='online'?(player.team%2?1:2):player.team;
   if(MODE==='sf'){
     if(t===1){throwGrenade(player,player.a,8,'flash',true);bigMsg('ATORDOANTE!',TEAMS[1].color);}
     else if(t===2){player.droneT=Math.max(player.droneT,8);for(const o of ENTS)if(o.team!==t&&!o.dead)o.spot[t]=Math.max(o.spot[t],8);bigMsg('DRONE NO AR!',TEAMS[2].color,'Inimigos marcados por 8 s');}
@@ -3135,18 +3331,20 @@ function toggleAds(v){if(!player||player.dead||player.down||introT>0)return;play
 // ---- partida ----
 function startMatch(t){
   lastStart=t;
-  GM=['morro','sf','treino','horda','rei','br','ctf'].includes(CFG.mode)?CFG.mode:'morro';
+  GM=['morro','sf','treino','horda','rei','br','ctf','online'].includes(CFG.mode)?CFG.mode:'morro';
+  if(GM==='online'){ROOM=normRoom(Object.assign({},CFG.onl||{},{team:t}));ONL_SLOTS=buildSlots(ROOM);NETEV=[];ONL_TICK=0;RNG=CFG.onl&&CFG.onl.seed?mulberry(ROOM.seed):Math.random;onlTeams(ROOM.teams,ROOM.map);}else RNG=Math.random;
   MODE=GM==='sf'?'sf':'morro';
-  TEAMS=GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;applyCustomTeam(t);NT=GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
-  MAPVAR=(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
-  const tod=MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
+  TEAMS=GM==='online'?TEAMS_ONL:GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;if(GM!=='online')applyCustomTeam(t);NT=GM==='online'?ROOM.teams:GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
+  MAPVAR=GM==='online'?ONL_MAPS[ROOM.map].var:(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
+  const tod=GM==='online'?ONL_MAPS[ROOM.map].tod:MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
   RAIN=tod==='chuva';setVis(RAIN?19:GM==='treino'?42:30,RAIN?3:GM==='treino'?14:6);SIGHT=(RAIN?12.5:17)*(DIF().sight||1);BSPEED=3.3*(DIF().spd||1);AIQ=calcAIQ();thunderT=5+R()*6;lightning=0;thunderSnd=0;
   CTF=null;RB=0;RZV=0;smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
-  if(GM==='sf')genArena((R()*1e9)|0);else if(GM==='treino')genRange();else genMap((R()*1e9)|0);
+  if(GM==='online'){const M=ONL_MAPS[ROOM.map];if(M.gen==='arena')genArena(M.seed);else genMap(M.seed);if(ROOM.rule!=='dom'){bocas=[];RING.fill(0);}}
+  else if(GM==='sf')genArena((R()*1e9)|0);else if(GM==='treino')genRange();else genMap((R()*1e9)|0);
   initGas();
   tracers=[];items=[];feed=[];parts=[];hurtDirs=[];grenades=[];booms=[];nums=[];medals=[];medalCur=null;
-  pts=[0,0,0,0,0];deathBy=null;streak=0;supply=null;supplyT=GM==='treino'?1e9:50+R()*20;firstBlood=false;matchXP=0;lastKillT=-9;multi=0;
+  pts=[0,0,0,0,0];deathBy=null;streak=0;supply=null;supplyT=GM==='treino'?1e9:GM==='online'?ONL_MAPS[ROOM.map].supplyT*(0.7+R()*0.3):50+R()*20;firstBlood=false;matchXP=0;lastKillT=-9;multi=0;
   for(const k in ST)ST[k]=0;
   bots=[];player=null;ENTS=[];
   player=mkEnt(t,true);ENTS=[player];player.name=(CFG.pname||'').trim()||'Você';if(CFG.skin!=null)player.skin=CFG.skin;
@@ -3167,6 +3365,18 @@ function startMatch(t){
     setupHorde(t);faceObjective();
   } else if(GM==='br'){
     setupBR(t);faceObjective();
+  } else if(GM==='online'){
+    const M=ONL_MAPS[ROOM.map];player.slot=0;player.name=(CFG.pname||'').trim()||'Você';
+    ONL_SLOTS[0].local=true;
+    let hn=1;
+    for(const sl of ONL_SLOTS){if(sl.id===0)continue;
+      const b=mkEnt(sl.team,false);b.slot=sl.id;b.role=sl.id%4===0?'def':sl.id%4===3?'roam':'atk';
+      b.name=sl.human?'Jogador '+(++hn):NAMES[(R()*NAMES.length)|0];bots.push(b);ENTS.push(b);}
+    for(const e of ENTS){if(e.slot==null)e.slot=0;e.lookSF=true;e.look=e.team;}
+    const mates=bots.filter(b=>b.team===player.team);if(mates.length){mates[0].escort=true;}
+    onlFaceEnemy();
+    for(let k=0;k<M.items;k++)spawnItem();
+    if(M.veh)spawnVehicle();
   } else {
     for(let team=1;team<=3;team++){
       const n=team===t?BOTS_PER-1:BOTS_PER;
@@ -3180,7 +3390,7 @@ function startMatch(t){
     if(GM==='rei'){setupHill();faceObjective();}
     if(GM==='ctf'){setupCTF();faceObjective();}
   }
-  itemT=2;matchT=GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;applyUpgrades(player);
+  itemT=2;matchT=GM==='online'?ROOM.time:GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;applyUpgrades(player);
   VM.sw=1;VM.shells=[];VM.rec=0;VM.recV=0;VM.pump=0;VM.throwT=0;banner.time=0;msg.time=0;fadeT=0;shake=0;killMark=0;hitMark=0;
   RINGC=[pack(240,240,240)];for(let k=1;k<=Math.min(NT,4);k++)RINGC.push(pack(...hexRgb(TEAMS[k].color)));RINGT=RINGC;
   $('menu').style.display='none';$('pause').style.display='none';$('board').style.display='none';
@@ -3188,7 +3398,7 @@ function startMatch(t){
   state='play';sfx('count');musStart(GM==='sf'||GM==='br'?'sf':GM==='horda'?'horda':GM==='treino'?'treino':MAPVAR==='baile'?'baile':'morro');
 }
 function endMatch(){
-  state='menu';
+  state='menu';if(GM==='online')netEv('end',{pts:pts.slice(0,NT+1),rank:matchRanking()});
   let won=false,lines;
   const ord=GM==='horda'||GM==='br'?[player.team]:matchRanking(),win=ord[0];
   if(GM==='br'){
@@ -3210,7 +3420,7 @@ function endMatch(){
     const tie=Math.floor(pts[ord[0]])===Math.floor(pts[ord[1]]);won=!tie&&win===player.team;
     matchXP+=100+(won?500:0)+Math.floor(pts[player.team]/5);
     lines=[tie?'Fim de partida — empate na liderança!':(won?'🏆 VITÓRIA! ':'Fim de partida — ')+TEAMS[win].name+' venceu.'];
-    ord.forEach((t,i)=>lines.push(`${i+1}º ${TEAMS[t].name}: ${Math.floor(pts[t])} ${GM==='ctf'?'capturas':'pts'}`));
+    ord.forEach((t,i)=>lines.push(`${i+1}º ${TEAMS[t].name}: ${Math.floor(pts[t])} ${GM==='ctf'?'capturas':GM==='online'&&ROOM.rule==='tdm'?'abates':'pts'}`));
   }
   if(won&&GM!=='horda'&&GM!=='br')missionEvent(MODE==='sf'?'winsf':'winm');
   const campL=campResult(won);if(campL.length)lines=campL.concat(lines);
@@ -3238,7 +3448,7 @@ function update(dt){
   if(introT>0){
     const before=Math.ceil(introT);introT-=dt;time+=dt;
     if(introT>0&&Math.ceil(introT)!==before)sfx('count');
-    if(introT<=0){introT=0;bigMsg('VAI!',TEAMS[player.team].color,MODE==='sf'?'Elimine as outras equipes':'Tome as bandeiras');sfx('go');pulseFire=false;fireBuf=0;}
+    if(introT<=0){introT=0;bigMsg('VAI!',TEAMS[player.team].color,MODE==='sf'||(GM==='online'&&ROOM.rule==='tdm')?'Elimine as outras equipes':GM==='online'?'Domine as 5 bocas':'Tome as bandeiras');sfx('go');pulseFire=false;fireBuf=0;}
     turnRate=wrapA(player.a-lastA)/Math.max(dt,0.001);lastA=player.a;updateVM(dt,0);return;
   }
   // fim de partida em câmera lenta
@@ -3255,12 +3465,11 @@ function update(dt){
   time+=dt;if(endT<=0&&GM!=='treino'&&GM!=='horda')matchT-=dt;
   const spd=updatePlayer(dt);
   turnRate=wrapA(player.a-lastA)/Math.max(dt,0.001);lastA=player.a;
-  for(const b of bots){if(b.dead){b.rt-=dt;if(b.rt<=0){if(b.dummy)resetDummy(b);else respawn(b);}continue;}if(b.dummy){updateDummy(b,dt);continue;}
+  if(!ONLINE.client)for(const b of bots){if(b.dead){b.rt-=dt;if(b.rt<=0){if(b.dummy)resetDummy(b);else respawn(b);}continue;}if(b.dummy){updateDummy(b,dt);continue;}
     if(GM==='br'&&!b.ai.tgt&&Math.abs(b.x-player.x)+Math.abs(b.y-player.y)>40){b.lodDt=(b.lodDt||0)+dt;if(b.lodDt<0.05)continue;updateBot(b,b.lodDt);b.lodDt=0;continue;}
     updateBot(b,dt);}
   if(player.droneT>0)for(const b of bots)if(b.team!==player.team&&!b.dead)b.spot[player.team]=Math.max(b.spot[player.team],0.3);
-  separate();
-  updateSpotting(dt);
+  if(!ONLINE.client){separate();updateSpotting(dt);}
   updateGrenades(dt);
   updateSupply(dt);
   updateGas(dt);
@@ -3273,12 +3482,12 @@ function update(dt){
   if(TUT)updateTut(dt);
   updateSmokes(dt);
   updateDowned(dt);
-  checkPickups();
-  if(GM==='morro')updateBocas(dt);else if(GM==='rei')updateHill(dt);else if(GM==='ctf')updateCTF(dt);
+  if(!ONLINE.client)checkPickups();
+  if(ONLINE.client){}else if(GM==='morro'||(GM==='online'&&ROOM.rule==='dom'))updateBocas(dt);else if(GM==='rei')updateHill(dt);else if(GM==='ctf')updateCTF(dt);
   updateMortar(dt);updateHeli(dt);
   {const i=Math.floor(player.y)*W+Math.floor(player.x);INDOOR=!player.dead&&(T[i]===FL||T[i]===DR);}
   updateMedals(dt);
-  itemT-=dt;if(itemT<=0&&items.length<(MODE==='sf'?16:GM==='horda'?14:26)){spawnItem();itemT=GM==='horda'?6:2.5;}
+  itemT-=dt;if(itemT<=0&&!ONLINE.client&&items.length<(MODE==='sf'?16:GM==='horda'?14:26)){spawnItem();itemT=GM==='horda'?6:2.5;}
   for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
   for(const t of tracers)t.t-=dt;tracers=tracers.filter(t=>t.t>0);
   for(const n of nums){n.t-=dt;n.z+=dt*0.9;}nums=nums.filter(n=>n.t>0);
@@ -3664,6 +3873,7 @@ function drawCompass(){
   else if(TUT)line='';
   else if(GM==='treino'){const s=rangeStats();line=`${s.hs} na cabeça`+(s.rt?` · reação ${s.rt.toFixed(2)} s`:'')+' · pause para sair';}
   else if(obj)line+=`  ·  Bandeira ${obj.k} (${obj.name}) ${Math.round(Math.hypot(obj.x-P_.x,obj.y-P_.y))} m`;
+  else if(GM==='online'&&ROOM.rule==='tdm')line+=`  ·  Mata-mata: ${Math.floor(pts[player.team])}/${ROOM.limit} abates`;
   else if(MODE!=='sf')line+='  ·  Todas as bandeiras são suas!';
   if(GM==='br')line=`👥 restam ${BR?BR.alive:0}`;
   if(MODE==='sf'||GM==='br'){if(MODE==='sf')line+=`  ·  ${aliveTeams().length} equipes vivas`;if(GAS.on){const n=GAS.stage+1;if(GAS.el<GAS.t1)line+=' · zona fechando!';else if(n<GAS_ST.length)line+=` · zona fecha em ${Math.ceil(GAS_ST[n].at-GAS.el)}s`;}}
@@ -3702,7 +3912,7 @@ function drawHUD(){
   ctx.restore();
   drawWeaponPill();
   // bandeira onde você está
-  for(const b of bocas){if(GM!=='morro')break;if(Math.hypot(b.x-player.x,b.y-player.y)>=3||player.dead)continue;
+  for(const b of bocas){if(GM!=='morro'&&GM!=='online')break;if(Math.hypot(b.x-player.x,b.y-player.y)>=3||player.dead)continue;
     const cw=220,cx=vw/2,y=64;pill(cx-cw/2,y,cw,22,'rgba(0,0,0,.55)');
     let t,col='#fff',fr=0;
     if(b.contested){t='DISPUTADA!';col='#ffd166';fr=b.cap/CAPT;}
@@ -3730,7 +3940,7 @@ function drawHUD(){
     ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,vh*0.22,vw,vh*0.44);
     txt(String(n),vw/2,vh*0.36,Math.round(54+f*30),'#fff','center','middle');
     txt(GM==='br'?'⚡ SÓ UM FICA':TUT?'🎓 TUTORIAL':GM==='treino'?'MODO TREINO':GM==='horda'?'MODO HORDA':GM==='rei'?'👑 REI DO MORRO':GM==='ctf'?'🚩 CAÇA-BANDEIRA':`${TEAMS[player.team].name} · ${TEAMS[player.team].base}`,vw/2,vh*0.36+46,16,GM==='treino'?'#ffd166':GM==='horda'?'#c77dff':TEAMS[player.team].color,'center','middle');
-    txt(MODE==='sf'?`${TOD.name} · ${CLASSES[player.cls].name} · elimine as outras equipes · 3 vidas`:GM==='ctf'?`ache a bandeira inimiga escondida nas casas · proteja a sua · ${CTF_GOAL} capturas vencem`:GM==='horda'?`${MAPS[MAPVAR].name} · defenda a bandeira contra as ondas`:GM==='br'?`${BR?BR.n:0} jogadores · todo mundo contra todo mundo · quem sobrar ganha`:TUT?'siga as instruções no alto da tela':GM==='treino'?'Estande de tiro · pegue armas nos suportes atrás de você':GM==='rei'?`${MAPS[MAPVAR].name} · fique na coroa para pontuar · 300 pontos vence`:`${MAPS[MAPVAR].name} · ${TOD.name} · tome as bandeiras dos outros grupos`,vw/2,vh*0.36+68,12,'#ddd','center','middle');}
+    txt(MODE==='sf'?`${TOD.name} · ${CLASSES[player.cls].name} · elimine as outras equipes · 3 vidas`:GM==='ctf'?`ache a bandeira inimiga escondida nas casas · proteja a sua · ${CTF_GOAL} capturas vencem`:GM==='horda'?`${MAPS[MAPVAR].name} · defenda a bandeira contra as ondas`:GM==='br'?`${BR?BR.n:0} jogadores · todo mundo contra todo mundo · quem sobrar ganha`:TUT?'siga as instruções no alto da tela':GM==='treino'?'Estande de tiro · pegue armas nos suportes atrás de você':GM==='rei'?`${MAPS[MAPVAR].name} · fique na coroa para pontuar · 300 pontos vence`:GM==='online'?`${ONL_MAPS[ROOM.map].name} · ${ROOM.rule==='tdm'?`mata-mata · ${ROOM.limit} abates vencem`:'domínio · domine as bocas'} · ${ROOM.teams} equipes`:`${MAPS[MAPVAR].name} · ${TOD.name} · tome as bandeiras dos outros grupos`,vw/2,vh*0.36+68,12,'#ddd','center','middle');}
   if(introT>0){
     const t1=isTouch?'Esquerda: andar (empurre até o fim para correr)  ·  Direita: mirar  ·  ATIRAR: segure e arraste':'W A S D anda · Shift corre · mouse mira · clique atira · botão direito MIRA · G granada · X troca arma · F função';
     txt(t1,vw/2,vh*0.36+90,12,'#fff','center','middle');}
@@ -4683,7 +4893,7 @@ function goFull(){
   try{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){const p=rq.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}}catch(e){}
 }
-const MODES=[['camp','🗺️','Fases','campanha'],['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['ctf','🚩','Caça-Bandeira','esconda · roube'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
+const MODES=[['online','🌐','Online','salas · até 20'],['camp','🗺️','Fases','campanha'],['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['ctf','🚩','Caça-Bandeira','esconda · roube'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
 const CLS_IC={assalto:'🔫',atirador:'🔭',invasor:'🛡️'},SF_FLAG=['','🇧🇷','🇺🇸','🇬🇧','🇫🇷'];
 // ================= FASES: o jogo começa fechado e cada fase concluída libera o que você jogou nela =================
 const PHASES=[
@@ -4699,7 +4909,7 @@ const PHASES=[
  {n:'Muralha',ic:'🧱',goal:'Chegue à onda 8 na Horda (Difícil)',m:'horda',map:'classico',d:'dificil',win:'wave8',rw:900,unl:['d:extremo']},
  {n:'O último de pé',ic:'🏆',goal:'Vença o Só Um Fica (Difícil)',m:'br',map:'chuva',d:'dificil',brN:40,win:'win',rw:1100,unl:['camo:ouro']},
  {n:'Dono do morro',ic:'💀',goal:'Vença no Morro no Extremo',m:'morro',map:'baile',d:'extremo',win:'win',rw:1500,unl:['dono']}];
-const ALWAYS=new Set(['m:treino','m:camp','map:classico','d:facil','d:normal','cls:assalto']);
+const ALWAYS=new Set(['m:online','m:treino','m:camp','map:classico','d:facil','d:normal','cls:assalto']);
 function unlockAt(key){if(ALWAYS.has(key))return 0;for(let i=0;i<PHASES.length;i++)if(PHASES[i].unl.includes(key))return i+1;return 0;}
 const UNL=key=>{const f=unlockAt(key);return !f||(PROF.fase|0)>=f;};
 function UNL_NAME(k){const [a,b]=k.split(':');
@@ -4902,18 +5112,39 @@ function showMenu(res){
   if(!UNL('m:'+CFG.mode)||!MODES.some(m=>m[0]===CFG.mode))CFG.mode='camp';if(!UNL('map:'+CFG.map))CFG.map='classico';if(!UNL('d:'+CFG.dif))CFG.dif='normal';if(!UNL('cls:'+CFG.cls))CFG.cls='assalto';
   lockButtons();
   const camp=CFG.mode==='camp',sel=Math.max(0,Math.min(PROF.fase|0,PHASES.length-1,CFG.campSel==null?99:CFG.campSel)),PH=PHASES[sel];
-  const gm=camp?(PH.m||'treino'):CFG.mode,sf=gm==='sf',TT=sf?TEAMS_SF:TEAMS_M,nt=sf?4:3;
+  const gm=camp?(PH.m||'treino'):CFG.mode,sf=gm==='sf',onl=gm==='online'&&!camp,CR=onl?normRoom(CFG.onl||{}):null;if(onl)onlTeams(CR.teams,CR.map);
+  const TT=onl?TEAMS_ONL:sf?TEAMS_SF:TEAMS_M,nt=onl?CR.teams:sf?4:3;
   const md=$('modes');md.innerHTML='';
   for(const [k,ic,name,sub] of MODES){const b=document.createElement('button'),ok=UNL('m:'+k);
     b.className='tile'+(CFG.mode===k?' on':'')+(ok?'':' lk');
     b.innerHTML=ok?`<span class="ic">${ic}</span><b>${name}</b><small>${k==='camp'?`${PROF.fase|0}/${PHASES.length}`:sub}</small>`:`<span class="ic">🔒</span><b>${name}</b><small>Fase ${unlockAt('m:'+k)}</small>`;
     b.onclick=()=>{if(!ok)return lockMsg('m:'+k);CFG.mode=k;saveCfg();showMenu('');};md.appendChild(b);}
-  const sb=$('sub');sb.innerHTML='';sb.style.display=gm==='treino'&&!camp?'none':'flex';
+  const sb=$('sub');sb.innerHTML='';sb.style.flexDirection='';sb.style.display=gm==='treino'&&!camp?'none':'flex';
   if(camp){
     const mk=(txt,fn,dis)=>{const b=document.createElement('button');b.className='tile nav'+(dis?' off':'');b.innerHTML=`<span class="ic">${txt}</span>`;b.onclick=()=>{if(!dis)fn();};return b;};
     sb.appendChild(mk('◀',()=>{CFG.campSel=sel-1;saveCfg();showMenu('');},sel<=0));
     const c=document.createElement('button');c.className='tile on camp';c.innerHTML=phaseCard(sel);c.onclick=()=>{};sb.appendChild(c);
     sb.appendChild(mk('▶',()=>{CFG.campSel=sel+1;saveCfg();showMenu('');},sel>=Math.min(PROF.fase|0,PHASES.length-1)));
+  }
+  else if(onl){
+    const setO=(k,v)=>{const base=Object.assign({},CFG.onl||{});if(k==='rule'||k==='map')delete base.limit;CFG.onl=normRoom(Object.assign(base,{[k]:v}));CFG.onl.seed=0;saveCfg();showMenu('');};
+    const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:max(3px,.8vh);width:100%';
+    const row=()=>{const r=document.createElement('div');r.className='row sm';r.style.cssText='display:flex;gap:6px;flex-wrap:wrap';wrap.appendChild(r);return r;};
+    const tile=(r,ic,t1,t2,on,fn)=>{const b=document.createElement('button');b.className='tile'+(on?' on':'');b.style.minWidth='0';b.innerHTML=`<span class="ic">${ic}</span><span><b>${t1}</b>${t2?`<small>${t2}</small>`:''}</span>`;b.onclick=fn;r.appendChild(b);return b;};
+    const r1=row();
+    for(const [k,m] of Object.entries(ONL_MAPS))tile(r1,m.ic,m.name,m.txt,CR.map===k,()=>setO('map',k));
+    const r2=row();
+    for(const k of ONL_MAPS[CR.map].rules)tile(r2,ONL_RULES[k].ic,ONL_RULES[k].name,ONL_RULES[k].txt,CR.rule===k,()=>setO('rule',k));
+    tile(r2,'⚔️','Versus','equipe contra equipe',CR.mode==='vs',()=>setO('mode','vs'));
+    tile(r2,'🤝','Co-op','humanos juntos contra bots',CR.mode==='coop',()=>setO('mode','coop'));
+    const r3=row();
+    const step=(lbl,val,fnm,fnp)=>{tile(r3,'◀','','',false,fnm).classList.add('nav');tile(r3,'',`${val}`,lbl,true,()=>{});tile(r3,'▶','','',false,fnp).classList.add('nav');};
+    step('equipes',CR.teams,()=>setO('teams',CR.teams-1),()=>setO('teams',CR.teams+1));
+    step('por equipe',CR.perTeam,()=>setO('perTeam',CR.perTeam-1),()=>setO('perTeam',CR.perTeam+1));
+    step('humanos',CR.humans,()=>setO('humans',CR.humans-1),()=>setO('humans',CR.humans+1));
+    const sm=document.createElement('div');sm.style.cssText='font-size:clamp(10px,3vh,13px);color:#ffd166;text-align:center';
+    sm.textContent=`${CR.teams} equipes × ${CR.perTeam} = ${CR.total} jogadores · ${CR.humans} humano${CR.humans>1?'s':''} + ${CR.bots} bots · ${CR.mode==='coop'?'co-op contra bots':'versus'}`;wrap.appendChild(sm);
+    sb.style.flexDirection='column';sb.appendChild(wrap);
   }
   else if(sf){for(const [k,c] of Object.entries(CLASSES)){const b=document.createElement('button'),ok=UNL('cls:'+k);b.className='tile'+(CFG.cls===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?CLS_IC[k]||'🔫':'🔒'}</span><span><b>${c.name}</b><small>${ok?c.txt:'Fase '+unlockAt('cls:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('cls:'+k);CFG.cls=k;saveCfg();showMenu('');};sb.appendChild(b);}}
   else if(gm!=='treino'){for(const [k,m] of Object.entries(MAPS)){const b=document.createElement('button'),ok=UNL('map:'+k);b.className='tile'+(CFG.map===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?m.ic:'🔒'}</span><span><b>${m.name}</b><small>${ok?m.txt:'Fase '+unlockAt('map:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('map:'+k);CFG.map=k;saveCfg();showMenu('');};sb.appendChild(b);}}
@@ -4921,8 +5152,8 @@ function showMenu(res){
   for(let t=1;t<=nt;t++){
     const T_=TT[t],b=document.createElement('button');b.className='team';
     b.style.background=`linear-gradient(135deg,${T_.color} 0%,${T_.color}cc 45%,#1b120c 140%)`;
-    const where=camp?`Fase ${sel+1} · ${PH.n}`:sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
-    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">${camp?'▶ JOGAR FASE':'▶ JOGAR'}</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
+    const where=onl?`${CR.perTeam} jogadores · ${CR.humans} humano${CR.humans>1?'s':''} no total`:camp?`Fase ${sel+1} · ${PH.n}`:sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
+    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">${camp?'▶ JOGAR FASE':'▶ JOGAR'}</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf||onl?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
     b.onclick=()=>{audioInit();goFull();CFG.lastTeam=t;saveCfg();if(camp)playPhase(sel,t);else startWithLoading(t);};
     box.appendChild(b);
   }

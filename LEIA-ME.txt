@@ -1,5 +1,13 @@
-GUERRA NO MORRO — versão 9.2 (definitiva) — como gerar o APK
+GUERRA NO MORRO — versão 9.3 (definitiva) — como gerar o APK
 ======================================================
+
+NOVIDADES DA VERSÃO 9.3 — TERRENO PRONTO PARA O ONLINE
+- Novo modo ONLINE (primeiro da lista): salas com 3 mapas (Morro do Cruzeiro, Feira da Vila, Arena do Quartel),
+  regras Mata-mata e Domínio, Versus (equipe x equipe) ou Co-op (humanos juntos contra bots).
+- 2, 3 ou 4 equipes, até 20 jogadores no total contando bots (ex.: 2x10, 3x6, 4x5; 8 humanos => 12 bots).
+- A REDE AINDA NÃO EXISTE: o jogo já tem tudo para recebê-la (API window.GuerraOnline: sala, vagas, comandos
+  de humanos remotos, snapshot, eventos, semente determinística). Offline, os "humanos" extras viram bots.
+- Detalhes técnicos na especificação (GuerraNoMorro-Multiplayer-Especificacao.md, seção 15).
 
 NOVIDADES DA VERSÃO 9.2
 - Corrigido: do telhado, olhar pelo vão da escada mostrava o prédio "transparente"; agora aparece o interior (lajes, paredes).
