@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0806">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Guerra no Morro — 8.0</title>
+<title>Guerra no Morro — 9.0</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -27,7 +27,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 .tile .ic{font-size:clamp(18px,7.6vh,32px);line-height:1.05}
 .tile b{font-size:clamp(11px,3.7vh,15px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tile small{font-size:clamp(9px,3vh,12px);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.tile.on{border-color:#ffb703;background:rgba(255,183,3,.2)}.tile.off{opacity:.45}
+.tile.on{border-color:#ffb703;background:rgba(255,183,3,.2)}.tile.off{opacity:.45}.tile.lk{opacity:.5;filter:grayscale(.75)}.ib.lk{opacity:.4;filter:grayscale(1)}
+.row.sm .tile.nav{flex:0 0 auto;width:clamp(34px,11vh,46px);justify-content:center;padding:0}.row.sm .tile.camp{flex:1 1 auto;border-color:#ffb703;background:rgba(255,183,3,.16)}
+.row.sm .tile.camp small{white-space:nowrap}
 .row.sm .tile{flex-direction:row;gap:7px;padding:max(3px,1vh) 8px;justify-content:flex-start;text-align:left}.row.sm .tile .ic{font-size:clamp(15px,5.4vh,23px)}
 .row.sm .tile span{display:flex;flex-direction:column;min-width:0}
 .row.sm .tile.on{border-color:#4cc9f0;background:rgba(76,201,240,.16)}
@@ -111,7 +113,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <canvas id="c"></canvas>
 <div id="menu" class="ov" style="display:none">
  <div class="mw">
-  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>8.0</em></div><div id="prof" class="prof"></div>
+  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.0</em></div><div id="prof" class="prof"></div>
    <button class="ib" id="bTeam" aria-label="Meu time">👥</button><button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
   <div class="row" id="modes"></div>
   <div class="row sm" id="sub"></div>
@@ -167,7 +169,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <div id="pause" class="ov"><h2>⏸ Pausado</h2><div class="pb"><button id="bCont">▶ Continuar</button><button id="bOptP" class="sec">⚙️ Opções</button><button id="bRest" class="sec">↻ Recomeçar</button><button id="bMenu" class="sec">🏠 Menu</button></div></div>
 <div id="rot" class="ov"><div style="font-size:42px">↻</div>Gire o celular para jogar deitado</div>
 <div id="load" class="ov"><div class="lic" id="lIc">🏚️</div><div class="lt" id="lT">Carregando o morro…</div><div class="lm" id="lM"></div><div class="lb"><i></i></div><div class="tip" id="lTip"></div></div>
-<div id="title" class="ov"><div class="tw"><div><h1 class="pich" id="tTitle"><div class="l1">GUERRA</div><div class="l2"><span class="no">NO</span>MORRO</div></h1><div class="tsub">tiroteio em primeira pessoa · versão final 8.0</div></div><div class="tbtn"><button id="tEnter">ENTRAR<small>todos os modos</small></button><button id="tQuick">⚡ PARTIDA SIMPLES<small>Só Um Fica · todo mundo contra todo mundo</small></button></div></div><div class="thint" id="tHint">🔊 toque para ligar o som</div></div>
+<div id="title" class="ov"><div class="tw"><div><h1 class="pich" id="tTitle"><div class="l1">GUERRA</div><div class="l2"><span class="no">NO</span>MORRO</div></h1><div class="tsub">tiroteio em primeira pessoa · versão definitiva 9.0</div></div><div class="tbtn"><button id="tEnter">ENTRAR<small>todos os modos</small></button><button id="tQuick">⚡ PARTIDA SIMPLES<small>Só Um Fica · todo mundo contra todo mundo</small></button></div></div><div class="thint" id="tHint">🔊 toque para ligar o som</div></div>
 <div id="err"></div>
 
 <script>
@@ -200,6 +202,23 @@ function saveCfg(){try{localStorage.setItem('gnm_cfg',JSON.stringify(CFG));}catc
 let LANG='pt';
 const LANGS={pt:['🇧🇷','Português'],en:['🇺🇸','English'],fr:['🇫🇷','Français']};
 const I18N_SRC=`
+Fases|Stages|Niveaux
+campanha|campaign|campagne
+fases e modo livre|stages and free play|niveaux et jeu libre
+CONTINUAR|CONTINUE|CONTINUER
+JOGAR FASE|PLAY STAGE|JOUER LE NIVEAU
+Melhorias|Upgrades|Améliorations
+Máximo|Maxed|Maximum
+FASES ZERADAS|ALL STAGES CLEARED|TOUS LES NIVEAUX FINIS
+jogue de novo a fase que quiser|replay any stage you want|rejouez le niveau de votre choix
+Colete de saída|Starting vest|Gilet de départ
+Granadas extras|Extra grenades|Grenades en plus
+Recarga rápida|Fast reload|Rechargement rapide
+Fôlego|Stamina|Souffle
+Roupas|Outfits|Tenues
+Camuflagens|Camos|Camouflages
+Miras|Crosshairs|Réticules
+Treinar com este uniforme|Train in this uniform|S’entraîner avec cet uniforme
 Aleatório|Random|Aléatoire
 Alto|High|Élevé
 Automático|Automatic|Automatique
@@ -223,7 +242,7 @@ Pequenos|Small|Petits
 Som|Sound|Son
 Só Um Fica · todo mundo contra todo mundo|Last One Standing · free for all|Dernier debout · chacun pour soi
 Visual|Visual|Visuel
-tiroteio em primeira pessoa · versão final 8.0|first-person shooter · version 8.0|jeu de tir à la première personne · version 8.0
+tiroteio em primeira pessoa · versão definitiva 9.0|first-person shooter · definitive version 9.0|jeu de tir à la première personne · version définitive 9.0
 todos os modos|all modes|tous les modes
 Mira para cima e para baixo|Aim up and down|Viser vers le haut et le bas
 Padrão|Default|Par défaut
@@ -377,6 +396,7 @@ const I18N={en:{},fr:{}};
 for(const ln of I18N_SRC.split('\n')){const p=ln.split('|');if(p.length===3){I18N.en[p[0]]=p[1];I18N.fr[p[0]]=p[2];}}
 // trechos soltos (mensagens que carregam nomes e números)
 const PHR=[
+ ['Primeiros passos','First steps','Premiers pas'],['Batismo de fogo','Baptism of fire','Baptême du feu'],['Segurar a linha','Hold the line','Tenir la ligne'],['Caça ao tesouro','Treasure hunt','Chasse au trésor'],['Tropa de elite','Elite squad','Troupe d’élite'],['Temporal','Storm','Tempête'],['Baile de favela','Favela party','Bal de favela'],['Muralha','The wall','La muraille'],['O último de pé','Last one standing','Le dernier debout'],['Dono do morro','Owner of the hill','Maître de la colline'],['Dono do Morro','Owner of the Hill','Maître de la Colline'],['Faça o tutorial','Do the tutorial','Faites le tutoriel'],['Vença no Morro na chuva (Difícil)','Win on the Hill in the rain (Hard)','Gagnez sur la Colline sous la pluie (Difficile)'],['Vença no Morro no Extremo','Win on the Hill on Extreme','Gagnez sur la Colline en Extrême'],['Vença no Morro','Win on the Hill','Gagnez sur la Colline'],['Vença no Rei do Morro','Win King of the Hill','Gagnez au Roi de la Colline'],['Chegue à onda 5 na Horda','Reach wave 5 in Horde','Atteignez la vague 5 en Horde'],['Chegue à onda 8 na Horda (Difícil)','Reach wave 8 in Horde (Hard)','Atteignez la vague 8 en Horde (Difficile)'],['Vença o Caça-Bandeira no baile (Difícil)','Win Flag Hunt at the party (Hard)','Gagnez la Chasse au drapeau au bal (Difficile)'],['Vença no Caça-Bandeira','Win Flag Hunt','Gagnez la Chasse au drapeau'],['Vença nas Forças Especiais','Win Special Forces','Gagnez en Forces spéciales'],['Fique entre os 5 últimos','Make the final 5','Soyez parmi les 5 derniers'],['Vença o Só Um Fica (Difícil)','Win Last One Stands (Hard)','Gagnez Un Seul Reste (Difficile)'],['Complete a Fase','Complete Stage','Terminez le niveau'],[' para liberar',' to unlock',' pour débloquer'],['não concluída','not cleared','non terminé'],['Tente de novo!','Try again!','Réessayez !'],['CONCLUÍDA','CLEARED','TERMINÉ'],['Liberou:','Unlocked:','Débloqué :'],['Próxima:','Next:','Suivant :'],['Próximo:','Next:','Suivant :'],['Você zerou as fases! Agora o morro é seu.','You cleared every stage! The hill is yours.','Vous avez fini tous les niveaux ! La colline est à vous.'],['vencida de novo (o prêmio da fase só vem na primeira vez)','won again (the stage prize is only paid the first time)','regagné (la prime du niveau n’est payée qu’une fois)'],['bots Novata','bots Rookie','bots Novices'],['bots Treinada','bots Trained','bots Entraînés'],['bots Esperta','bots Smart','bots Malins'],['bots Veterana','bots Veteran','bots Vétérans'],['prêmio ','prize ','prime '],['(jogo ','(play ','(jeu '],['+ abates ','+ kills ','+ éliminations '],['+ objetivo ','+ objective ','+ objectif '],['+ vitória ','+ win ','+ victoire '],['nasce com','spawn with','apparaît avec'],['de colete',' armor',' de gilet'],['granada ao nascer','grenade on spawn','grenade à l’apparition'],['granadas ao nascer','grenades on spawn','grenades à l’apparition'],['recarrega 10% mais rápido','reloads 10% faster','recharge 10 % plus vite'],['recarrega 20% mais rápido','reloads 20% faster','recharge 20 % plus vite'],['recarrega 30% mais rápido','reloads 30% faster','recharge 30 % plus vite'],['corre 80% mais rápido por 3 s','runs 80% faster for 3 s','court 80 % plus vite pendant 3 s'],['cura você e os aliados perto e dá colete','heals you and nearby allies and gives armor','soigne vous et les alliés proches et donne un gilet'],['some no bueiro e sai perto da próxima bandeira','drops into a manhole and pops up near the next flag','disparaît dans une bouche d’égout et ressort près du prochain drapeau'],['vida volta mais cedo e mais rápido','health returns sooner and faster','la vie revient plus tôt et plus vite'],['vida volta mais cedo','health returns sooner','la vie revient plus tôt'],['recuperação máxima','maximum recovery','récupération maximale'],['Título:','Title:','Titre :'],['Fase ','Stage ','Niveau '],
  ['Mate o ladrão: ','Kill the thief: ','Tuez le voleur : '],['está com a bandeira! Proteja!',' has the flag! Protect!',' a le drapeau ! Protégez !'],
  [' pegou a bandeira do ',' grabbed the flag of ',' a pris le drapeau de '],['Você pegou a bandeira do','You grabbed the flag of','Vous avez pris le drapeau de'],
  ['devolveu a bandeira do','returned the flag of','a rendu le drapeau de'],['Você devolveu a bandeira do','You returned the flag of','Vous avez rendu le drapeau de'],
@@ -433,7 +453,7 @@ function initI18n(){
 // ---------- perfil (nível e XP ficam salvos no celular) ----------
 const PROF={xp:0,matches:0,wins:0,kills:0,best:0,hs:0,mis:[],coins:0,own:{camo:[],cross:[],outfit:[]},st:{shots:0,hits:0,deaths:0,caps:0,time:0,modes:{}},hist:[],daily:{d:'',n:0}};
 try{const s=JSON.parse(localStorage.getItem('gnm_prof')||'null');if(s&&typeof s==='object')Object.assign(PROF,s);}catch(e){}
-function fixProf(){PROF.own=Object.assign({camo:[],cross:[],outfit:[]},PROF.own||{});PROF.st=Object.assign({shots:0,hits:0,deaths:0,caps:0,time:0,modes:{}},PROF.st||{});if(!Array.isArray(PROF.hist))PROF.hist=[];PROF.daily=PROF.daily||{d:'',n:0};PROF.coins=PROF.coins|0;}
+function fixProf(){PROF.own=Object.assign({camo:[],cross:[],outfit:[]},PROF.own||{});PROF.st=Object.assign({shots:0,hits:0,deaths:0,caps:0,time:0,modes:{}},PROF.st||{});if(!Array.isArray(PROF.hist))PROF.hist=[];PROF.daily=PROF.daily||{d:'',n:0};PROF.coins=PROF.coins|0;PROF.fase=Math.min(12,Math.max(PROF.fase|0,PROF.tut?1:0));PROF.up=Object.assign({colete:0,gren:0,rec:0,folego:0},PROF.up||{});}
 fixProf();
 function saveProf(){try{localStorage.setItem('gnm_prof',JSON.stringify(PROF));}catch(e){}}
 const RANKS=['Novato','Recruta','Soldado','Cabo','Sargento','Tenente','Capitão','Major','Coronel','Lenda do Morro'];
@@ -441,6 +461,14 @@ function levelOf(xp){let l=1,need=600,acc=0;while(xp>=acc+need&&l<60){acc+=need;
 
 const DIFS={facil:{name:'Fácil',dmg:0.38,react:0.3,spread:1.4},normal:{name:'Normal',dmg:0.52,react:0,spread:1},dificil:{name:'Difícil',dmg:0.72,react:-0.15,spread:0.72},extremo:{name:'Extremo',dmg:1.05,react:-0.32,spread:0.4,spd:1.18,sight:1.3}};
 const DIF=()=>DIFS[CFG.dif]||DIFS.normal;
+// ---- cérebro dos bots (0 a 1): sobe com a fase da campanha e com a dificuldade ----
+// mexe em percepção, reação, mira, granada, cobertura, desvio, flanco, cura e em quantos focam em você
+let AIQ=0.4;
+const AIQ_DIF={facil:0.12,normal:0.4,dificil:0.7,extremo:0.95};
+function calcAIQ(){const d=AIQ_DIF[CFG.dif]??0.4,f=(PROF.fase|0)/12;
+  if(typeof CAMP!=='undefined'&&CAMP&&CAMP.bak)return clamp(0.08+CAMP.i/11*0.92,0,1);
+  return clamp(d*0.7+f*0.3,0,1);}
+const AIQ_NAME=q=>q<0.25?'Novata':q<0.5?'Treinada':q<0.75?'Esperta':'Veterana';
 // ---- missões (ficam salvas; ao cumprir, dão XP) ----
 const MDEF={k10:{txt:'Derrube 10 inimigos',goal:10,ev:'kill',xp:300},k25:{txt:'Derrube 25 inimigos',goal:25,ev:'kill',xp:700},
   hs3:{txt:'Derrube 3 com tiro na cabeça',goal:3,ev:'hs',xp:300},cap2:{txt:'Tome 2 bandeiras no Morro',goal:2,ev:'cap',xp:300},
@@ -1799,11 +1827,20 @@ function faceObjective(){
   if(GM==='ctf'){player.a=Math.atan2(40-player.y,56-player.x);lastA=player.a;return;}
   const b=currentObjective();if(b)player.a=Math.atan2(b.y-player.y,b.x-player.x);lastA=player.a;
 }
+// ---- melhorias compradas na loja (só para você; não valem no Treino) ----
+const UPG={colete:{ic:'🦺',name:'Colete de saída',lv:['nasce com 25 de colete','nasce com 50 de colete','nasce com 75 de colete']},
+  gren:{ic:'💣',name:'Granadas extras',lv:['+1 granada ao nascer','+2 granadas ao nascer','+3 granadas ao nascer']},
+  rec:{ic:'🔄',name:'Recarga rápida',lv:['recarrega 10% mais rápido','recarrega 20% mais rápido','recarrega 30% mais rápido']},
+  folego:{ic:'❤️',name:'Fôlego',lv:['vida volta mais cedo','vida volta mais cedo e mais rápido','recuperação máxima']}};
+const UPG_PRICE=[300,800,1800];
+const upL=k=>GM==='treino'||!PROF.up?0:(PROF.up[k]|0);
+function applyUpgrades(e){if(!e||!e.isP)return;e.armor=Math.max(e.armor,25*upL('colete'));e.gren=Math.min(5,e.gren+upL('gren'));}
 function respawn(e){
   if(e.out)return;
   e.hp=100;e.armor=0;e.wep='pistola';e.mag=WEP.pistola.mag;e.res=0;e.reload=0;e.dead=false;e.under=false;e.prot=2.2;e.sprint=0;e.hurtT=0;
   e.store={};e.prim=null;e.gren=e.isP?2:GM==='br'?0:1;e.ads=false;e.att=null;e.crouch=false;e.slideT=0;e.crouchT=0;e.adsT=0;e.runT=0;e.runHold=0;e.furyT=0;e.droneT=0;e.shieldT=0;e.blindT=0;e.down=false;e.credited=false;e.pitch=0;e.z=0;e.lvl=0;e.sb=0;e.climb=null;e.carry=null;if(e.isP){RB=0;SWB=0;}
   if(MODE==='sf')applyLoadout(e);
+  applyUpgrades(e);
   const ai=e.ai;ai.path=[];ai.tgt=null;ai.phase=null;ai.last=null;ai.flag=null;ai.attacker=null;ai.think=0.2;ai.burst=0;ai.grenCd=5+R()*8;
   const s=spawnPoint(e);e.x=s.x;e.y=s.y;e.a=R()*TAU;
   if(e.isP){VM.sw=1;faceObjective();say('De volta!',1.2,'#9ef01a');}
@@ -1815,7 +1852,7 @@ function startReload(e){
   if(e.mag>=magOf(e))return;
   // recarga tática: com bala na agulha é mais rápido
   if(!e.isP&&player&&e.team===player.team&&R()<0.35&&Math.hypot(e.x-player.x,e.y-player.y)<18)radio(e,'reload');
-  e.tac=e.mag>0;e.reload=w.reload*(e.tac?0.75:1);e.reload0=e.reload;if(e.isP){sfx(e.tac?'reloadT':'reload');e.ads=false;}
+  e.tac=e.mag>0;e.reload=w.reload*(e.tac?0.75:1)*(e.isP?1-0.1*upL('rec'):1);e.reload0=e.reload;if(e.isP){sfx(e.tac?'reloadT':'reload');e.ads=false;}
 }
 function finishReload(e){
   const w=WEP[e.wep];e.reload=0;
@@ -2002,11 +2039,11 @@ function pickTarget(e){
   for(const o of ENTS){
     if(o===e||o.dead||o.under||o.team===e.team)continue;
     const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy);
-    if(d>(o.crouch&&time-o.lastShot>1.5?SIGHT*0.68:GM==='br'&&!o.isP?11:SIGHT))continue;
+    if(d>(o.crouch&&time-o.lastShot>1.5?SIGHT*(0.58+0.27*AIQ):GM==='br'&&!o.isP?11:SIGHT))continue;
     const ad=Math.abs(wrapA(Math.atan2(dy,dx)-e.a));
-    if(!(ad<1.3||d<5||(time-o.lastShot<1.2)||o===e.ai.attacker||o.spot[e.team]>0&&d<9))continue;
+    if(!(ad<0.95+0.65*AIQ||d<3.5+2.5*AIQ||(time-o.lastShot<0.7+1.3*AIQ)||o===e.ai.attacker||o.spot[e.team]>0&&d<9))continue;
     if(lvlBlock(e,o)||!lineClear(e.x,e.y,o.x,o.y))continue;
-    let sc=d+(o.down?4:0);if(o.isP&&onP>=2)sc+=7;if(o===e.ai.tgt)sc-=2;if(o.prot>0)sc+=10;
+    let sc=d+(o.down?4:0);if(o.isP&&onP>=(AIQ>0.6?3:2))sc+=7*(1.25-AIQ);if(o===e.ai.tgt)sc-=2;if(o.prot>0)sc+=10;
     if(sc<bs){bs=sc;best=o;}
   }
   return best;
@@ -2037,7 +2074,7 @@ function think(e){
   if(GAS.on&&Math.hypot(e.x-GAS.cx,e.y-GAS.cy)>GAS.r-1.2){const pz=zonePoint(0.5);if(pz&&goTo(e,pz.x,pz.y)){ai.tgt=null;ai.mode='gas';ai.think=1.5;return;}}
   if(GM==='ctf'&&CTF&&e.carry){ai.tgt=null;thinkCTF(e);return;}
   const tgt=pickTarget(e);
-  if(tgt){if(ai.tgt!==tgt){ai.react=Math.max(0.15,0.35+R()*0.45+(WEP[e.wep].scope?0.5:0)+DIF().react);ai.burst=0;ai.pause=0;}ai.tgt=tgt;ai.los=true;ai.losT=0.15;ai.last={x:tgt.x,y:tgt.y,t:time};ai.mode='combat';ai.think=0.35;ai.attacker=null;return;}
+  if(tgt){if(ai.tgt!==tgt){ai.react=Math.max(0.12,(0.35+R()*0.45)*(1.3-0.55*AIQ)+(WEP[e.wep].scope?0.5:0)+DIF().react);ai.burst=0;ai.pause=0;}ai.tgt=tgt;ai.los=true;ai.losT=0.15;ai.last={x:tgt.x,y:tgt.y,t:time};ai.mode='combat';ai.think=0.35;ai.attacker=null;return;}
   if(ai.tgt&&!ai.tgt.dead&&ai.last&&time-ai.last.t<4){ai.think=0.4;return;}
   ai.tgt=null;
   if(MODE==='sf'){const dn=downedMate(e,24);if(dn){const dd=Math.hypot(dn.x-e.x,dn.y-e.y);if(dd<1.2){ai.path=[];ai.mode='revive';ai.think=0.5;return;}if(goTo(e,dn.x,dn.y)){ai.mode='revive';ai.think=0.8;return;}}}
@@ -2057,7 +2094,7 @@ function think(e){
   if(GM==='ctf'&&CTF){thinkCTF(e);return;}
   if(MODE==='sf'||GM==='br'){thinkSF(e);return;}
   if(ai.phase){ai.think=0.5;return;}
-  if(e.hp<45){const it=nearestItem(e,18,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
+  if(e.hp<30+25*AIQ){const it=nearestItem(e,8+16*AIQ,'K');if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}}
   if(ai.mode==='loot'&&ai.path.length){ai.think=0.5;return;}
   const it=nearestItem(e,7);
   if(it&&Math.hypot(it.x-e.x,it.y-e.y)>0.5&&goTo(e,it.x,it.y)&&ai.path.length){ai.mode='loot';ai.think=0.8;return;}
@@ -2096,7 +2133,7 @@ function combat(e,dt){
   // granada: no inimigo escondido atrás de cobertura (ou às vezes em quem está à vista)
   if(e.gren>0&&ai.grenCd<=0&&ai.last){
     const lx=ai.last.x-e.x,ly=ai.last.y-e.y,ld=Math.hypot(lx,ly);
-    if(ld>4.5&&ld<12&&((!ai.los&&time-ai.last.t<2.5)||(ai.los&&R()<0.5*dt))){throwGrenade(e,Math.atan2(ly,lx),clamp(ld*1.05,5,12));ai.grenCd=12+R()*10;}
+    if(ld>4.5&&ld<12&&((!ai.los&&time-ai.last.t<1+2.5*AIQ)||(ai.los&&R()<(0.15+0.6*AIQ)*dt))){throwGrenade(e,Math.atan2(ly,lx),clamp(ld*1.05,5,12));ai.grenCd=(17-8*AIQ)+R()*8;}
   }
   if(!ai.los){
     if(!ai.last||time-ai.last.t>4){ai.tgt=null;ai.think=0;return;}
@@ -2105,13 +2142,17 @@ function combat(e,dt){
   }
   // cobertura: ferido ou recarregando, procura um canto que esconda do inimigo
   ai.coverCd=(ai.coverCd||0)-dt;
-  if(ai.coverT>0){ai.coverT-=dt;if(ai.path.length)followPath(e,dt,BSPEED*1.05);else faceToward(e,Math.atan2(dy,dx),dt*6);if(ai.coverT>0)return;ai.coverCd=5+R()*4;}
-  if(ai.coverCd<=0&&(e.hp<55||e.reload>0)&&d<14){const c=findCover(e,t);ai.coverCd=2.5;if(c&&goTo(e,c.x,c.y)){ai.coverT=2.2+R()*1.6;return;}}
+  if(ai.coverT>0){ai.coverT-=dt;if(ai.path.length)followPath(e,dt,BSPEED*1.05);else faceToward(e,Math.atan2(dy,dx),dt*6);if(ai.coverT>0)return;ai.coverCd=(7-4*AIQ)+R()*3;}
+  if(AIQ>0.18&&ai.coverCd<=0&&(e.hp<35+30*AIQ||e.reload>0)&&d<14){const c=findCover(e,t);ai.coverCd=2.5;if(c&&goTo(e,c.x,c.y)){ai.coverT=2.2+R()*1.6;return;}}
   const far=w.scope?18:Math.min(10,w.range*0.75);
-  if(d>far){if(ai.repath<=0||!ai.path.length){goTo(e,t.x,t.y);ai.repath=1;}followPath(e,dt,BSPEED);}
+  if(d>far){if(ai.repath<=0||!ai.path.length){
+      // bot esperto não vem em linha reta: dá a volta pelo lado
+      let ok=false;if(AIQ>0.45&&d>8&&R()<AIQ*0.65){const fx=t.x-dy/d*ai.side*4.5-dx/d*1.5,fy=t.y+dx/d*ai.side*4.5-dy/d*1.5;if(inB(Math.floor(fx),Math.floor(fy))&&!BLOCK[T[Math.floor(fy)*W+Math.floor(fx)]])ok=goTo(e,fx,fy);}
+      if(!ok)goTo(e,t.x,t.y);ai.repath=1+R()*0.6;}
+    followPath(e,dt,BSPEED);}
   else{
-    ai.sideT-=dt;if(ai.sideT<=0){ai.side=-ai.side;ai.sideT=0.7+R()*1.3;}
-    const sp=BSPEED*0.62;moveXY(e,-dy/d*ai.side,dx/d*ai.side,sp,dt);
+    ai.sideT-=dt;if(ai.sideT<=0){ai.side=-ai.side;ai.sideT=(1.1-0.6*AIQ)+R()*(1.5-0.6*AIQ);}
+    const sp=BSPEED*0.62*(0.45+0.7*AIQ);moveXY(e,-dy/d*ai.side,dx/d*ai.side,sp,dt);
     if(d<3.5&&!w.pellets)moveXY(e,-dx/d,-dy/d,sp*0.8,dt);else if(d>far*0.75)moveXY(e,dx/d,dy/d,sp*0.6,dt);
   }
   faceToward(e,Math.atan2(dy,dx),dt*8);
@@ -2119,8 +2160,8 @@ function combat(e,dt){
   if(ai.react<=0&&e.reload<=0&&d<=w.range&&Math.abs(wrapA(Math.atan2(dy,dx)-e.a))<0.35){
     if(ai.burst<=0&&ai.pause<=0)ai.burst=(e.wep==='fuzil'||e.wep==='smg')?3+((R()*5)|0):(e.wep==='escopeta'||w.scope)?1:2+((R()*2)|0);
     if(ai.burst>0&&e.cd<=0){
-      const spr=(0.045+d*0.0065+(t.spd>1?0.045:0)+(t.isP?0.025:0))*(t.isP?DIF().spread:1)+(t.down?-0.02:0);
-      shoot(e,Math.atan2(dy,dx),spr);ai.burst--;if(ai.burst<=0)ai.pause=0.45+R()*0.75+(w.scope?0.9:0);
+      const spr=(0.045+d*0.0065+(t.spd>1?0.045*(1.35-0.8*AIQ):0)+(t.isP?0.025:0))*(t.isP?DIF().spread*(1.2-0.4*AIQ):1)+(t.down?-0.02:0);
+      shoot(e,Math.atan2(dy,dx),spr);ai.burst--;if(ai.burst<=0)ai.pause=(0.45+R()*0.75)*(1.3-0.6*AIQ)+(w.scope?0.9:0);
     }
   }
 }
@@ -2578,8 +2619,9 @@ function updateTut(dt){
   if(s.done()){TUT.okT=0.9;sfx('medal');vib(30);}
 }
 function finishTut(){
-  const first=!PROF.tut;PROF.tut=true;if(first)PROF.coins=(PROF.coins||0)+150;saveProf();
-  TUT=null;state='menu';showMenu(first?'🎓 Tutorial completo! +150 🪙':'🎓 Tutorial completo!');
+  const first=!PROF.tut||PROF.tut==='skip';PROF.tut=true;if(first)PROF.coins=(PROF.coins||0)+150;
+  const L=completePhase(0);saveProf();
+  TUT=null;state='menu';showMenu((first?'🎓 Tutorial completo! +150 🪙':'🎓 Tutorial completo!')+'\n'+L.slice(1).join('\n'));
 }
 function drawTut(){
   if(!TUT)return;const s=TUT_STEPS[TUT.i];if(!s)return;
@@ -2879,7 +2921,7 @@ function updatePlayer(dt){
   const mv=Math.hypot(p.x-ox,p.y-oy);p.spd=mv/dt;levelUpdate(p,dt);
   p.abilCd=Math.max(0,p.abilCd-dt);p.sprint=Math.max(0,p.sprint-dt);
   if(p.down){p.ads=false;p.crouch=false;p.slideT=0;lockOn=false;pulseFire=false;fireBuf=0;nearWpn=null;return p.spd;}
-  if(p.hp<100&&time-p.lastHurt>4.5)p.hp=Math.min(100,p.hp+12*dt);
+  {const fl=upL('folego');if(p.hp<100&&time-p.lastHurt>4.5-0.6*fl)p.hp=Math.min(100,p.hp+(12+4*fl)*dt);}
   // arma
   const w=WEP[p.wep];
   const tg=aimTarget();lockOn=!!tg;
@@ -2945,7 +2987,7 @@ function startMatch(t){
   MAPVAR=(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
   const tod=MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
-  RAIN=tod==='chuva';setVis(RAIN?19:30,RAIN?3:6);SIGHT=(RAIN?12.5:17)*(DIF().sight||1);BSPEED=3.3*(DIF().spd||1);thunderT=5+R()*6;lightning=0;thunderSnd=0;
+  RAIN=tod==='chuva';setVis(RAIN?19:30,RAIN?3:6);SIGHT=(RAIN?12.5:17)*(DIF().sight||1);BSPEED=3.3*(DIF().spd||1);AIQ=calcAIQ();thunderT=5+R()*6;lightning=0;thunderSnd=0;
   CTF=null;RB=0;RZV=0;SWB=0;RBM=0;smokes=[];elimOrder=[];specT=null;VEH=null;HORDE=null;TRN=null;HILL=null;BR=null;TUT=null;MORT=null;HELI=null;SNAP.length=0;KC=null;LASTKILL=null;LKpend=null;RP=null;RES=null;
   if(GM==='sf')genArena((R()*1e9)|0);else if(GM==='treino')genRange();else genMap((R()*1e9)|0);
   initGas();
@@ -2984,7 +3026,7 @@ function startMatch(t){
     if(GM==='rei'){setupHill();faceObjective();}
     if(GM==='ctf'){setupCTF();faceObjective();}
   }
-  itemT=2;matchT=GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;
+  itemT=2;matchT=GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;applyUpgrades(player);
   VM.sw=1;VM.shells=[];VM.rec=0;VM.recV=0;VM.pump=0;VM.throwT=0;banner.time=0;msg.time=0;fadeT=0;shake=0;killMark=0;hitMark=0;
   RINGC=[pack(240,240,240)];for(let k=1;k<=Math.min(NT,4);k++)RINGC.push(pack(...hexRgb(TEAMS[k].color)));RINGT=RINGC;
   $('menu').style.display='none';$('pause').style.display='none';$('board').style.display='none';
@@ -3017,15 +3059,18 @@ function endMatch(){
     ord.forEach((t,i)=>lines.push(`${i+1}º ${TEAMS[t].name}: ${Math.floor(pts[t])} ${GM==='ctf'?'capturas':'pts'}`));
   }
   if(won&&GM!=='horda'&&GM!=='br')missionEvent(MODE==='sf'?'winsf':'winm');
+  const campL=campResult(won);if(campL.length)lines=campL.concat(lines);
   const before=levelOf(PROF.xp);
-  const coins=GM==='treino'?0:Math.round(matchXP/8)+(won?40:0);PROF.coins+=coins;
+  // moedas por partes, sempre na mesma conta: jogar + abates + objetivo + vitória
+  const CB=GM==='treino'?{j:0,k:0,o:0,v:0}:{j:10,k:Math.min(60,ST.kills*3),o:Math.min(45,ST.caps*8+(GM==='horda'&&HORDE?Math.max(0,HORDE.wave-1)*5:0)+(GM==='br'?Math.max(0,20-((player.out?player.place:1)-1)*2):0)),v:won?30:0};
+  const coins=CB.j+CB.k+CB.o+CB.v;PROF.coins+=coins;
   {const S=PROF.st;S.shots+=ST.shots;S.hits+=ST.hits;S.deaths+=ST.deaths;S.caps+=ST.caps;S.time+=Math.round(time);S.modes[GM]=(S.modes[GM]||0)+1;
    const dd=new Date();PROF.hist.unshift({d:String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0'),m:GM,w:won,r:GM==='br'?(player.out?player.place+'º':'1º'):GM==='horda'?'onda '+(HORDE?HORDE.wave:0):won?'vitória':'derrota',k:ST.kills,xp:matchXP});PROF.hist=PROF.hist.slice(0,8);}
   PROF.xp+=matchXP;PROF.matches++;if(won)PROF.wins++;PROF.kills+=ST.kills;PROF.hs+=ST.hs;PROF.best=Math.max(PROF.best,ST.best);saveProf();
   const doneM=PROF.mis.filter(m=>m.done).map(m=>MDEF[m.id].txt);
   const after=levelOf(PROF.xp),acc=ST.shots?Math.min(100,Math.round(100*ST.hits/ST.shots)):0;
   lines.push(`Você: ${ST.kills} abates · ${ST.deaths} quedas · ${ST.hs} na cabeça · precisão ${acc}% · melhor sequência ${ST.best}`+(GM==='morro'||GM==='ctf'?` · ${ST.caps} bandeiras`:''));
-  lines.push(`+${matchXP} XP · +${coins} 🪙`+(after.l>before.l?` · SUBIU PARA O NÍVEL ${after.l} (${after.rank})!`:''));
+  lines.push(`+${matchXP} XP · +${coins} 🪙`+(coins?` (jogo ${CB.j} + abates ${CB.k} + objetivo ${CB.o} + vitória ${CB.v})`:'')+(after.l>before.l?` · SUBIU PARA O NÍVEL ${after.l} (${after.rank})!`:''));
   if(doneM.length)lines.push('Missões cumpridas: '+doneM.join(' · '));
   refreshMissions();
   unlockCheck(before.l,after.l);
@@ -4315,7 +4360,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)window.__gu
 $('bRest').onclick=()=>{setPause(false);startMatch(lastStart);};
 $('bMenu').onclick=()=>{paused=false;$('pause').style.display='none';$('pop').style.display='none';state='menu';showMenu('');};
 function misHTML(){return PROF.mis.map(m=>{const d=MDEF[m.id];if(!d)return'';return `<div class="mi${m.done?' ok':''}"><span>${m.done?'✔ ':''}${d.txt}</span><span class="bar"><i style="width:${Math.round(100*m.prog/d.goal)}%"></i></span><small>${m.prog}/${d.goal} · +${d.xp} XP</small></div>`;}).join('');}
-function profHTML(){const L=levelOf(PROF.xp);return `<b>Nv ${L.l} · ${L.rank}</b><b style="color:#ffd166">🪙 ${PROF.coins}</b><span class="bar"><i style="width:${Math.round(100*L.cur/L.need)}%"></i></span><small>${L.cur}/${L.need} XP · ${PROF.wins} vitórias · ${PROF.kills} abates${PROF.bestWave?' · onda '+PROF.bestWave:''}</small>`;}
+function profHTML(){const L=levelOf(PROF.xp);return `<b>Nv ${L.l} · ${(PROF.fase|0)>=12?'👑 Dono do Morro':L.rank}</b><b style="color:#ffd166">🪙 ${PROF.coins}</b><span class="bar"><i style="width:${Math.round(100*L.cur/L.need)}%"></i></span><small>${L.cur}/${L.need} XP · ${PROF.wins} vitórias · ${PROF.kills} abates${PROF.bestWave?' · onda '+PROF.bestWave:''}</small>`;}
 // ================= CAPA: o morro ao entardecer =================
 const COVER={key:'',L:null,wins:[],birds:[],kites:[],t:0,tx:0,ty:0,gx:0,gy:0,auto:0};
 window.addEventListener('deviceorientation',e=>{
@@ -4421,7 +4466,7 @@ function drawCoverBody(ctx,dt){
   const bg=ctx.createLinearGradient(0,vh*0.7,0,vh);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=bg;ctx.fillRect(0,vh*0.7,vw,vh*0.3);
 }
 function showTitle(){
-  state='title';COVER.t=0;COVER.key='';showEl('title');$('menu').style.display='none';
+  state='title';COVER.t=0;COVER.key='';showEl('title');try{lockButtons();}catch(_){}$('menu').style.display='none';
   const tt=$('tTitle');if(!tt.dataset.ok){tt.dataset.ok=1;for(const d of tt.querySelectorAll('.l1,.l2')){const nodes=[...d.childNodes];d.innerHTML='';for(const nd of nodes){if(nd.nodeType===3){for(const ch of nd.textContent){const s=document.createElement('span');s.textContent=ch;s.style.transform=`rotate(${((Math.random()-0.5)*7).toFixed(1)}deg) translateY(${((Math.random()-0.5)*4).toFixed(1)}px)`;d.appendChild(s);}}else d.appendChild(nd);}}}
   $('tHint').style.display=SND.c?'none':'block';
 }
@@ -4484,8 +4529,64 @@ function goFull(){
   try{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){const p=rq.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{});}}catch(e){}
 }
-const MODES=[['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['ctf','🚩','Caça-Bandeira','esconda · roube'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
+const MODES=[['camp','🗺️','Fases','campanha'],['br','⚡','Só Um Fica','todos x todos'],['morro','🏚️','Morro','bandeiras · 24'],['rei','👑','Rei do Morro','a coroa muda'],['ctf','🚩','Caça-Bandeira','esconda · roube'],['sf','🎖️','Forças Esp.','3x3 · 3 vidas'],['horda','🛡️','Horda','ondas · chefão'],['treino','🎯','Treino','estande de tiro']];
 const CLS_IC={assalto:'🔫',atirador:'🔭',invasor:'🛡️'},SF_FLAG=['','🇧🇷','🇺🇸','🇬🇧','🇫🇷'];
+// ================= FASES: o jogo começa fechado e cada fase concluída libera o que você jogou nela =================
+const PHASES=[
+ {n:'Primeiros passos',ic:'🎓',goal:'Faça o tutorial',tut:true,rw:0,unl:['m:morro','mis']},
+ {n:'Batismo de fogo',ic:'🏚️',goal:'Vença no Morro',m:'morro',map:'classico',d:'facil',win:'win',rw:150,unl:['shop']},
+ {n:'A coroa',ic:'👑',goal:'Vença no Rei do Morro',m:'rei',map:'feira',d:'normal',win:'win',rw:200,unl:['m:rei','map:feira','team']},
+ {n:'Segurar a linha',ic:'🛡️',goal:'Chegue à onda 5 na Horda',m:'horda',map:'classico',d:'normal',win:'wave5',rw:250,unl:['m:horda','up']},
+ {n:'Caça ao tesouro',ic:'🚩',goal:'Vença no Caça-Bandeira',m:'ctf',map:'feira',d:'normal',win:'win',rw:300,unl:['m:ctf']},
+ {n:'Tropa de elite',ic:'🎖️',goal:'Vença nas Forças Especiais',m:'sf',cls:'assalto',d:'normal',win:'win',rw:400,unl:['m:sf','cls:atirador']},
+ {n:'Temporal',ic:'⛈️',goal:'Vença no Morro na chuva (Difícil)',m:'morro',map:'chuva',d:'dificil',win:'win',rw:500,unl:['map:chuva','d:dificil']},
+ {n:'Só Um Fica',ic:'⚡',goal:'Fique entre os 5 últimos',m:'br',map:'classico',d:'normal',brN:30,win:'top5',rw:600,unl:['m:br']},
+ {n:'Baile de favela',ic:'🔊',goal:'Vença o Caça-Bandeira no baile (Difícil)',m:'ctf',map:'baile',d:'dificil',win:'win',rw:700,unl:['map:baile','cls:invasor']},
+ {n:'Muralha',ic:'🧱',goal:'Chegue à onda 8 na Horda (Difícil)',m:'horda',map:'classico',d:'dificil',win:'wave8',rw:900,unl:['d:extremo']},
+ {n:'O último de pé',ic:'🏆',goal:'Vença o Só Um Fica (Difícil)',m:'br',map:'chuva',d:'dificil',brN:40,win:'win',rw:1100,unl:['camo:ouro']},
+ {n:'Dono do morro',ic:'💀',goal:'Vença no Morro no Extremo',m:'morro',map:'baile',d:'extremo',win:'win',rw:1500,unl:['dono']}];
+const ALWAYS=new Set(['m:treino','m:camp','map:classico','d:facil','d:normal','cls:assalto']);
+function unlockAt(key){if(ALWAYS.has(key))return 0;for(let i=0;i<PHASES.length;i++)if(PHASES[i].unl.includes(key))return i+1;return 0;}
+const UNL=key=>{const f=unlockAt(key);return !f||(PROF.fase|0)>=f;};
+function UNL_NAME(k){const [a,b]=k.split(':');
+  if(a==='m'){const m=MODES.find(x=>x[0]===b);return m?m[1]+' '+m[2]:b;}
+  if(a==='map')return MAPS[b]?MAPS[b].ic+' '+MAPS[b].name:b;if(a==='d')return '💀 '+(DIFS[b]?DIFS[b].name:b);if(a==='cls')return (CLS_IC[b]||'')+' '+(CLASSES[b]?CLASSES[b].name:b);
+  if(a==='camo')return '🎨 '+(CAMOS[b]?CAMOS[b].name:b);
+  return {shop:'🛒 Loja',team:'👥 Meu time',up:'⬆️ Melhorias',mis:'🏅 Missões',dono:'👑 Título: Dono do Morro'}[k]||k;}
+function lockMsg(key){toast(`🔒 Complete a Fase ${unlockAt(key)} para liberar`,2.6);sfx('deny');}
+let CAMP=null;
+const curPhase=()=>Math.min(PHASES.length-1,PROF.fase|0);
+function playPhase(i,t){
+  const P=PHASES[i];if(!P||i>(PROF.fase|0))return;
+  if(P.tut){CAMP={i,bak:null};startTutorial();return;}
+  CAMP={i,bak:{mode:CFG.mode,map:CFG.map,dif:CFG.dif,cls:CFG.cls,brN:CFG.brN}};
+  CFG.mode=P.m;CFG.map=P.map||'classico';CFG.dif=P.d;if(P.cls)CFG.cls=P.cls;if(P.brN)CFG.brN=P.brN;
+  CFG.lastTeam=t;startWithLoading(t);
+}
+function campRestore(){if(CAMP&&CAMP.bak){Object.assign(CFG,CAMP.bak);CFG.mode='camp';CFG.campSel=null;saveCfg();}CAMP=null;}
+// confere o objetivo no fim da partida; devolve as linhas para o placar
+function campResult(won){
+  if(!CAMP||!CAMP.bak)return [];
+  const i=CAMP.i,P=PHASES[i],w=HORDE?HORDE.wave:0,place=GM==='br'?(player.out?player.place:1):0;
+  const ok=P.win==='win'?won:P.win==='wave5'?w>=5:P.win==='wave8'?w>=8:P.win==='top5'?place<=5:false;
+  if(!ok)return [`❌ Fase ${i+1} não concluída — ${P.goal}. Tente de novo!`];
+  return completePhase(i);
+}
+function completePhase(i){
+  const P=PHASES[i];
+  if(i<(PROF.fase|0))return [`✅ Fase ${i+1} vencida de novo (o prêmio da fase só vem na primeira vez)`];
+  PROF.fase=i+1;PROF.coins+=P.rw;saveProf();
+  const L=[`✅ FASE ${i+1} CONCLUÍDA: ${P.n}!`+(P.rw?` +${P.rw} 🪙`:'')];
+  if(P.unl.length)L.push('🔓 Liberou: '+P.unl.map(UNL_NAME).join(' · '));
+  if(PROF.fase<PHASES.length)L.push(`➡️ Próxima: Fase ${PROF.fase+1} · ${PHASES[PROF.fase].n}`);else L.push('🏆 Você zerou as fases! Agora o morro é seu.');
+  return L;
+}
+function phaseCard(i){
+  const P=PHASES[i],done=i<(PROF.fase|0),cur=i===(PROF.fase|0);
+  const where=P.tut?'Estande de tiro':`${(MODES.find(m=>m[0]===P.m)||['','',''])[2]} · ${P.map&&MAPS[P.map]?MAPS[P.map].name:'Armazém'} · ${DIFS[P.d].name}`;
+  const q=P.tut?0:clamp(0.08+i/11*0.92,0,1);
+  return `<span class="ic">${P.ic}</span><span><b>Fase ${i+1}/${PHASES.length} · ${P.n} ${done?'✅':cur?'⭐':''}</b><small>🎯 ${P.goal} · ${where}${P.tut?'':' · 🧠 bots '+AIQ_NAME(q)}${P.rw&&!done?` · prêmio ${P.rw} 🪙`:''}</small><small>${P.unl.length?'🔓 '+P.unl.map(UNL_NAME).join(' · '):''}</small></span>`;
+}
 const HELP=[
  {ic:'🎮',t:'Controles no celular',p:['<b>Dedo esquerdo</b> anda; empurre até o fim para <b>correr</b>. <b>Dedo direito</b> arrasta para mirar.','<b>ATIRAR</b> atira (dá para arrastar o botão para mirar). <b>MIRAR</b> dá zoom. Granada joga para onde você olha. <b>FUNÇÃO</b> usa a habilidade do grupo.','<b>AGACHAR</b>: tiro mais certo e mais difícil de ver. Correndo, vira um <b>carrinho</b> (deslize). Toque na munição para trocar de arma.']},
  {ic:'⌨️',t:'Controles no computador',p:['W A S D anda · Shift corre · mouse gira · clique atira · botão direito mira.','G granada · F função · X troca arma · R recarrega · C agacha · M mapa · P pausa.']},
@@ -4497,7 +4598,8 @@ const HELP=[
  {ic:'🛡️',t:'Horda',p:['Você e dois aliados defendem a bandeira. Cada onda traz mais invasores; a cada 5 vem um chefão.','Acaba se os invasores ficarem 12 s sozinhos na bandeira ou se todos caírem. No intervalo todo mundo volta.']},
  {ic:'🔥',t:'Séries de abates',p:['<b>3</b> seguidos: drone mostra os inimigos · <b>5</b>: fúria · <b>7</b>: morteiro no maior grupo inimigo · <b>10</b>: helicóptero atira por você por 25 s.','Encostou no inimigo? O tiro vira <b>facada</b> — pelas costas derruba na hora.']},
  {ic:'📦',t:'Itens e armas',p:['Caixa verde: fuzil · marrom: escopeta · azul: submetralhadora · comprida: precisão.','Preta com faixa amarela: acessório (silenciador, pente, mira, empunhadura). Branca: vida · colete · granadas. Siga a fumaça vermelha da entrega.']},
- {ic:'🏅',t:'Treino e progresso',p:['No Treino tem alvos parados, que andam e que aparecem na casa de tiro (mede sua reação). Em ⚙️ → Jogo dá para refazer o tutorial.','Partidas e missões dão XP e moedas 🪙. Entre todo dia para a recompensa crescer. Na 🛒 Loja você troca moedas por roupas, camuflagens e miras; na 🏆 Carreira vê suas estatísticas.']},
+ {ic:'🗺️',t:'Fases',p:['O jogo é por <b>fases</b>: no começo quase tudo está trancado 🔒. Cada fase tem um objetivo (vencer, chegar a uma onda, ficar entre os últimos) e, quando você cumpre, ganha moedas e <b>libera o que jogou nela</b> — modos, mapas, dificuldades, a loja e as melhorias.','Os bots ficam mais espertos a cada fase: no começo demoram para reagir e erram mais; nas últimas desviam, dão a volta pelo lado, jogam granada e se escondem para curar.','Tudo que já foi liberado fica no <b>modo livre</b> para jogar quando quiser.']},
+ {ic:'🏅',t:'Treino e progresso',p:['No Treino tem alvos parados, que andam e que aparecem na casa de tiro (mede sua reação). Em ⚙️ → Jogo dá para refazer o tutorial.','Partidas e missões dão XP e moedas 🪙. Entre todo dia para a recompensa crescer. Na 🛒 Loja você troca moedas por <b>melhorias</b> (colete, granadas, recarga, fôlego), roupas, camuflagens e miras; na 🏆 Carreira vê suas estatísticas.']},
  {ic:'✋',t:'Do seu jeito',p:['Em ⚙️ → Controles, toque em <b>Mudar botões de lugar</b> e arraste cada botão para onde seu dedo prefere.','Em ⚙️ → Imagem você deixa o HUD e os botões mais transparentes. A vibração liga e desliga em Controles.']}];
 let helpI=0,toastT=null;
 function toast(t,sec){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none';},(sec||4)*1000);}
@@ -4506,7 +4608,7 @@ function openPop(kind){
   if(kind==='team'){$('popT').textContent='👥 Meu time';drawTeam();}
   if(kind==='opt'){$('popT').textContent='⚙️ Opções';fillVisualOpts();tabOpt(OPT_TAB);}
   if(kind==='mis'){$('popT').textContent='🏅 Missões';$('pMis').innerHTML=misHTML();}
-  if(kind==='shop'){$('popT').innerHTML=`🛒 Loja <small style="font-size:.7em;color:#ffd166;margin-left:10px">${PROF.coins} 🪙</small>`;drawShop();}
+  if(kind==='shop'){if(SHOP_TAB==='up'&&!UNL('up'))SHOP_TAB='outfit';$('popT').innerHTML=`🛒 Loja <small style="font-size:.7em;color:#ffd166;margin-left:10px">${PROF.coins} 🪙</small>`;drawShop();}
   if(kind==='car'){$('popT').textContent='🏆 Carreira';$('pCar').innerHTML=careerHTML();}
   if(kind==='help'){$('popT').textContent='❓ Como jogar';drawHelp();}
 }
@@ -4517,11 +4619,11 @@ function fillVisualOpts(){const camo=$('oCamo'),cr=$('oCross'),lv=curLevel();
   cr.innerHTML=CROSS.map((c,i)=>`<option value="${i}"${!crossOK(i)?' disabled':''}>${c.name}${!crossOK(i)?' 🔒':''}</option>`).join('');cr.value=String(crossOK(CFG.cross|0)?CFG.cross|0:0);
   const of=$('oOutfit');of.innerHTML=Object.entries(OUTFITS).map(([k,o])=>`<option value="${k}"${!ownOutfit(k)?' disabled':''}>${o.name}${!ownOutfit(k)?' 🔒':''}</option>`).join('');of.value=outfitNow();of.onchange=()=>{CFG.outfit=of.value;saveCfg();};}
 // ---- roupas, moedas, loja, carreira, recompensa diária ----
-const OUTFITS={padrao:{name:'Do grupo',price:0},preta:{name:'Preta e dourada',price:400,shirt:'#1b1b1b',shD:'#0e0e0e',trim:'#ffd166',num:'99'},verdeamarela:{name:'Verde e amarela',price:500,shirt:'#1e9e45',shD:'#14733a',trim:'#ffd400',num:'10'},
-  branca:{name:'Branca',price:300,shirt:'#f1f1f1',shD:'#c9c9c9',trim:'#1b1b1b',num:'1'},azul:{name:'Azul marinho',price:450,shirt:'#1d3557',shD:'#12233a',trim:'#a8dadc',num:'5'},
-  vermelha:{name:'Vermelho sangue',price:600,shirt:'#8b0000',shD:'#5c0000',trim:'#111111',num:'13'},camuflada:{name:'Camuflada',price:800,shirt:'#4b5b3a',shD:'#36432a',trim:'#2a3320',num:'',head:'cap',hc:'#36432a'},
+const OUTFITS={padrao:{name:'Do grupo',price:0},preta:{name:'Preta e dourada',price:1000,shirt:'#1b1b1b',shD:'#0e0e0e',trim:'#ffd166',num:'99'},verdeamarela:{name:'Verde e amarela',price:1250,shirt:'#1e9e45',shD:'#14733a',trim:'#ffd400',num:'10'},
+  branca:{name:'Branca',price:750,shirt:'#f1f1f1',shD:'#c9c9c9',trim:'#1b1b1b',num:'1'},azul:{name:'Azul marinho',price:1100,shirt:'#1d3557',shD:'#12233a',trim:'#a8dadc',num:'5'},
+  vermelha:{name:'Vermelho sangue',price:1500,shirt:'#8b0000',shD:'#5c0000',trim:'#111111',num:'13'},camuflada:{name:'Camuflada',price:2000,shirt:'#4b5b3a',shD:'#36432a',trim:'#2a3320',num:'',head:'cap',hc:'#36432a'},
   custom:{name:'Personalizada',price:0,custom:true,get shirt(){return CFG.my.shirt;},get shD(){return shade(CFG.my.shirt,-0.3);},get trim(){return CFG.my.trim;},get num(){return CFG.my.num;},get head(){return CFG.my.head;},get hc(){return shade(CFG.my.shirt,-0.45);},get pants(){return CFG.my.pants;},get paD(){return shade(CFG.my.pants,-0.35);},get shorts(){return CFG.my.type==='bermuda';},get vestOn(){return CFG.my.type==='colete';}},
-  roxa:{name:'Roxa neon',price:700,shirt:'#7b2cbf',shD:'#55208a',trim:'#39ff14',num:'23'}};
+  roxa:{name:'Roxa neon',price:1750,shirt:'#7b2cbf',shD:'#55208a',trim:'#39ff14',num:'23'}};
 const ownOutfit=k=>k==='padrao'||k==='custom'||PROF.own.outfit.includes(k);
 const outfitNow=()=>OUTFITS[CFG.outfit]&&ownOutfit(CFG.outfit)?CFG.outfit:'padrao';
 function outfitFor(team,k){const o=Object.assign({},OUT[team]);const f=OUTFITS[k||outfitNow()];if(f&&f.shirt){o.shirt=f.shirt;o.shD=f.shD;o.trim=f.trim;o.num=f.num;if(f.head){o.head=f.head;o.hc=f.hc;}if(o.vest&&team===3)o.vest=f.shD;
@@ -4603,27 +4705,32 @@ let SHOP_TAB='outfit';
 function shopHTML(){
   const lv=curLevel();let items=[];
   if(SHOP_TAB==='outfit')items=Object.entries(OUTFITS).map(([k,o])=>({k,name:o.name,price:o.price,own:ownOutfit(k),eq:outfitNow()===k,pv:`<canvas class="opv" data-k="${k}" width="64" height="128"></canvas>`}));
-  else if(SHOP_TAB==='camo')items=Object.entries(CAMOS).map(([k,c])=>({k,name:c.name,price:c.lvl*120,free:c.lvl<=lv,own:camoOK(k),eq:camoNow()===k,lvl:c.lvl,pv:`<div class="pv" style="background:${k==='neon'?'linear-gradient(90deg,#ff006e,#ffbe0b,#3a86ff,#8338ec)':k==='padrao'?'linear-gradient(90deg,#16181c,#555d66,#1a1c20)':`linear-gradient(90deg,${c.c[0]},${c.c[1]},${c.c[2]})`}"></div>`}));
-  else items=CROSS.map((c,i)=>({k:String(i),name:c.name,price:c.lvl*60,free:c.lvl<=lv,own:crossOK(i),eq:(CFG.cross|0)===i&&crossOK(i),lvl:c.lvl,pv:`<div class="pv" style="background:#1d1611;color:${c.c};font-size:clamp(22px,9vh,44px);font-weight:900">✛</div>`}));
-  return `<div class="stabs"><button data-s="outfit" class="${SHOP_TAB==='outfit'?'on':''}">👕 Roupas</button><button data-s="camo" class="${SHOP_TAB==='camo'?'on':''}">🎨 Camuflagens</button><button data-s="cross" class="${SHOP_TAB==='cross'?'on':''}">✛ Miras</button></div>`+
+  else if(SHOP_TAB==='camo')items=Object.entries(CAMOS).map(([k,c])=>({k,name:c.name,price:c.lvl*250,free:c.lvl<=lv,own:camoOK(k),eq:camoNow()===k,lvl:c.lvl,pv:`<div class="pv" style="background:${k==='neon'?'linear-gradient(90deg,#ff006e,#ffbe0b,#3a86ff,#8338ec)':k==='padrao'?'linear-gradient(90deg,#16181c,#555d66,#1a1c20)':`linear-gradient(90deg,${c.c[0]},${c.c[1]},${c.c[2]})`}"></div>`}));
+  else items=CROSS.map((c,i)=>({k:String(i),name:c.name,price:c.lvl*100,free:c.lvl<=lv,own:crossOK(i),eq:(CFG.cross|0)===i&&crossOK(i),lvl:c.lvl,pv:`<div class="pv" style="background:#1d1611;color:${c.c};font-size:clamp(22px,9vh,44px);font-weight:900">✛</div>`}));
+  const tabs=`<div class="stabs"><button data-s="up" class="${SHOP_TAB==='up'?'on':''}${UNL('up')?'':' lk'}">⬆️ Melhorias${UNL('up')?'':' 🔒'}</button><button data-s="outfit" class="${SHOP_TAB==='outfit'?'on':''}">👕 Roupas</button><button data-s="camo" class="${SHOP_TAB==='camo'?'on':''}">🎨 Camuflagens</button><button data-s="cross" class="${SHOP_TAB==='cross'?'on':''}">✛ Miras</button></div>`;
+  if(SHOP_TAB==='up')return tabs+`<div class="sg">${Object.entries(UPG).map(([k,u])=>{const l=PROF.up[k]|0,max=l>=3,pr=UPG_PRICE[l];
+    return `<div class="sc"><div class="pv" style="background:#1d1611;font-size:clamp(22px,9vh,40px)">${u.ic}</div><b><span>${u.name}</span> <span>${'★'.repeat(l)}${'☆'.repeat(3-l)}</span></b><small style="opacity:.8;font-size:.78em;text-align:center">${max?u.lv[2]:'Próximo: '+u.lv[l]}</small>${max?'<button class="eqb" disabled>✓ Máximo</button>':`<button data-k="${k}" data-a="up" class="${PROF.coins<pr?'lk':''}">🪙 ${pr}</button>`}</div>`;}).join('')}</div>`;
+  return tabs+
    `<div class="sg">${items.map(it=>`<div class="sc${it.eq?' eq':''}">${it.pv.startsWith('<canvas')?`<div class="pv">${it.pv}</div>`:it.pv}<b>${it.name}</b>${it.eq?'<button class="eqb" disabled>✓ Usando</button>':it.own?`<button data-k="${it.k}" data-a="eq">Usar</button>`:`<button data-k="${it.k}" data-a="buy" class="${PROF.coins<it.price?'lk':''}">🪙 ${it.price}${it.lvl?` · ou Nv ${it.lvl}`:''}</button>`}</div>`).join('')}</div>`;
 }
-const camoOK=k=>{const c=CAMOS[k];return !!c&&(c.lvl<=curLevel()||PROF.own.camo.includes(k));};
+const camoOK=k=>{const c=CAMOS[k];return !!c&&(c.lvl<=curLevel()||PROF.own.camo.includes(k)||k==='ouro'&&(PROF.fase|0)>=11);};
 const crossOK=i=>{const c=CROSS[i];return !!c&&(c.lvl<=curLevel()||PROF.own.cross.includes(String(i)));};
 function drawShop(){
   $('pShop').innerHTML=shopHTML();
-  for(const b of $('pShop').querySelectorAll('.stabs button'))b.onclick=()=>{SHOP_TAB=b.dataset.s;drawShop();};
+  for(const b of $('pShop').querySelectorAll('.stabs button'))b.onclick=()=>{if(b.dataset.s==='up'&&!UNL('up'))return lockMsg('up');SHOP_TAB=b.dataset.s;drawShop();};
   for(const c of $('pShop').querySelectorAll('canvas.opv')){const set=playerSet(CFG.lastTeam||1,c.dataset.k),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sprCanvas(set.front[0]),0,0);}
   for(const b of $('pShop').querySelectorAll('button[data-a]'))b.onclick=()=>{
     const k=b.dataset.k,buy=b.dataset.a==='buy',tab=SHOP_TAB;
-    if(buy){const price=tab==='outfit'?OUTFITS[k].price:tab==='camo'?CAMOS[k].lvl*120:CROSS[+k].lvl*60;
+    if(b.dataset.a==='up'){const l=PROF.up[k]|0,pr=UPG_PRICE[l];if(l>=3)return;if(PROF.coins<pr){toast(`Faltam ${pr-PROF.coins} 🪙 — jogue partidas e fases`,3);return;}
+      PROF.coins-=pr;PROF.up[k]=l+1;saveProf();sfx('medal');vib(30,true);toast(`${UPG[k].ic} ${UPG[k].name}: ${UPG[k].lv[l]} ✓`,2.4);$('prof').innerHTML=profHTML();$('popT').innerHTML=`🛒 Loja <small style="font-size:.7em;color:#ffd166;margin-left:10px">${PROF.coins} 🪙</small>`;drawShop();return;}
+    if(buy){const price=tab==='outfit'?OUTFITS[k].price:tab==='camo'?CAMOS[k].lvl*250:CROSS[+k].lvl*100;
       if(PROF.coins<price){toast(`Faltam ${price-PROF.coins} 🪙 — jogue partidas e pegue a recompensa do dia`,3);return;}
       PROF.coins-=price;PROF.own[tab].push(k);saveProf();sfx('medal');vib(30,true);toast('Comprado! ✓',2);}
     if(tab==='outfit')CFG.outfit=k;else if(tab==='camo')CFG.camo=k;else CFG.cross=+k;saveCfg();
     $('prof').innerHTML=profHTML();drawShop();};
 }
 // carreira
-const MODE_NAME={br:'⚡ Só Um Fica',morro:'🏚️ Morro',rei:'👑 Rei',sf:'🎖️ F. Especiais',horda:'🛡️ Horda',treino:'🎯 Treino'};
+const MODE_NAME={br:'⚡ Só Um Fica',morro:'🏚️ Morro',rei:'👑 Rei',ctf:'🚩 Caça-Bandeira',sf:'🎖️ F. Especiais',horda:'🛡️ Horda',treino:'🎯 Treino'};
 function careerHTML(){
   const S=PROF.st,kd=(PROF.kills/Math.max(1,S.deaths)).toFixed(2),acc=S.shots?Math.round(100*S.hits/S.shots):0;
   const fav=Object.entries(S.modes).sort((a,b)=>b[1]-a[1])[0];
@@ -4636,26 +4743,46 @@ function showMenu(res){
   $('prof').innerHTML=profHTML();
   if(res)toast(res.split('\n').slice(0,2).join('\n'),5);
   if(!res&&PROF.tut)setTimeout(()=>{if(state==='menu'&&$('pop').style.display==='none')checkDaily();},400);
-  const gm=MODES.some(m=>m[0]===CFG.mode)?CFG.mode:'morro',sf=gm==='sf',TT=sf?TEAMS_SF:TEAMS_M,nt=sf?4:3;
+  campRestore();
+  // o que ainda não foi liberado volta para o padrão
+  if(!UNL('m:'+CFG.mode)||!MODES.some(m=>m[0]===CFG.mode))CFG.mode='camp';if(!UNL('map:'+CFG.map))CFG.map='classico';if(!UNL('d:'+CFG.dif))CFG.dif='normal';if(!UNL('cls:'+CFG.cls))CFG.cls='assalto';
+  lockButtons();
+  const camp=CFG.mode==='camp',sel=Math.max(0,Math.min(PROF.fase|0,PHASES.length-1,CFG.campSel==null?99:CFG.campSel)),PH=PHASES[sel];
+  const gm=camp?(PH.m||'treino'):CFG.mode,sf=gm==='sf',TT=sf?TEAMS_SF:TEAMS_M,nt=sf?4:3;
   const md=$('modes');md.innerHTML='';
-  for(const [k,ic,name,sub] of MODES){const b=document.createElement('button');b.className='tile'+(gm===k?' on':'');b.innerHTML=`<span class="ic">${ic}</span><b>${name}</b><small>${sub}</small>`;b.onclick=()=>{CFG.mode=k;saveCfg();showMenu('');};md.appendChild(b);}
-  const sb=$('sub');sb.innerHTML='';sb.style.display=gm==='treino'?'none':'flex';
-  if(sf){for(const [k,c] of Object.entries(CLASSES)){const b=document.createElement('button');b.className='tile'+(CFG.cls===k?' on':'');b.innerHTML=`<span class="ic">${CLS_IC[k]||'🔫'}</span><span><b>${c.name}</b><small>${c.txt}</small></span>`;b.onclick=()=>{CFG.cls=k;saveCfg();showMenu('');};sb.appendChild(b);}}
-  else if(gm!=='treino'){for(const [k,m] of Object.entries(MAPS)){const b=document.createElement('button');b.className='tile'+(CFG.map===k?' on':'');b.innerHTML=`<span class="ic">${m.ic}</span><span><b>${m.name}</b><small>${m.txt}</small></span>`;b.onclick=()=>{CFG.map=k;saveCfg();showMenu('');};sb.appendChild(b);}}
+  for(const [k,ic,name,sub] of MODES){const b=document.createElement('button'),ok=UNL('m:'+k);
+    b.className='tile'+(CFG.mode===k?' on':'')+(ok?'':' lk');
+    b.innerHTML=ok?`<span class="ic">${ic}</span><b>${name}</b><small>${k==='camp'?`${PROF.fase|0}/${PHASES.length}`:sub}</small>`:`<span class="ic">🔒</span><b>${name}</b><small>Fase ${unlockAt('m:'+k)}</small>`;
+    b.onclick=()=>{if(!ok)return lockMsg('m:'+k);CFG.mode=k;saveCfg();showMenu('');};md.appendChild(b);}
+  const sb=$('sub');sb.innerHTML='';sb.style.display=gm==='treino'&&!camp?'none':'flex';
+  if(camp){
+    const mk=(txt,fn,dis)=>{const b=document.createElement('button');b.className='tile nav'+(dis?' off':'');b.innerHTML=`<span class="ic">${txt}</span>`;b.onclick=()=>{if(!dis)fn();};return b;};
+    sb.appendChild(mk('◀',()=>{CFG.campSel=sel-1;saveCfg();showMenu('');},sel<=0));
+    const c=document.createElement('button');c.className='tile on camp';c.innerHTML=phaseCard(sel);c.onclick=()=>{};sb.appendChild(c);
+    sb.appendChild(mk('▶',()=>{CFG.campSel=sel+1;saveCfg();showMenu('');},sel>=Math.min(PROF.fase|0,PHASES.length-1)));
+  }
+  else if(sf){for(const [k,c] of Object.entries(CLASSES)){const b=document.createElement('button'),ok=UNL('cls:'+k);b.className='tile'+(CFG.cls===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?CLS_IC[k]||'🔫':'🔒'}</span><span><b>${c.name}</b><small>${ok?c.txt:'Fase '+unlockAt('cls:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('cls:'+k);CFG.cls=k;saveCfg();showMenu('');};sb.appendChild(b);}}
+  else if(gm!=='treino'){for(const [k,m] of Object.entries(MAPS)){const b=document.createElement('button'),ok=UNL('map:'+k);b.className='tile'+(CFG.map===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?m.ic:'🔒'}</span><span><b>${m.name}</b><small>${ok?m.txt:'Fase '+unlockAt('map:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('map:'+k);CFG.map=k;saveCfg();showMenu('');};sb.appendChild(b);}}
   const box=$('teams');box.innerHTML='';
   for(let t=1;t<=nt;t++){
     const T_=TT[t],b=document.createElement('button');b.className='team';
     b.style.background=`linear-gradient(135deg,${T_.color} 0%,${T_.color}cc 45%,#1b120c 140%)`;
-    const where=sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
-    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">▶ JOGAR</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
-    b.onclick=()=>{audioInit();goFull();CFG.lastTeam=t;saveCfg();startWithLoading(t);};
+    const where=camp?`Fase ${sel+1} · ${PH.n}`:sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
+    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">${camp?'▶ JOGAR FASE':'▶ JOGAR'}</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
+    b.onclick=()=>{audioInit();goFull();CFG.lastTeam=t;saveCfg();if(camp)playPhase(sel,t);else startWithLoading(t);};
     box.appendChild(b);
   }
 }
+function lockButtons(){
+  for(const [id,key] of [['bShop','shop'],['bTeam','team'],['bMis','mis']]){const el=$(id);if(el)el.classList.toggle('lk',!UNL(key));}
+  const q=$('tQuick');if(q){const i=curPhase(),P=PHASES[i];q.innerHTML=(PROF.fase|0)>=PHASES.length?`🏆 FASES ZERADAS<small>jogue de novo a fase que quiser</small>`:`▶ CONTINUAR<small>Fase ${i+1} · ${P.n}</small>`;}
+  const e=$('tEnter');if(e)e.innerHTML='ENTRAR<small>fases e modo livre</small>';
+  const od=$('oDif');if(od){for(const o of od.options){const ok=UNL('d:'+o.value);o.disabled=!ok;o.textContent=(o.dataset.n||(o.dataset.n=o.textContent))+(ok?'':` 🔒 Fase ${unlockAt('d:'+o.value)}`);}od.value=CFG.dif;}
+}
 function bindOpts(){
   $('tEnter').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';showMenu('');if(!PROF.tut)setTimeout(offerTutorial,350);};
-  $('tQuick').onclick=()=>{audioInit();goFull();CFG.mode='br';saveCfg();startWithLoading(CFG.lastTeam||1);};
-  $('bTeam').onclick=()=>openPop('team');$('bShop').onclick=()=>openPop('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>openPop('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
+  $('tQuick').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';const i=curPhase();if(PHASES[i].tut&&!(PROF.fase|0)){startTutorial();CAMP={i:0,bak:null};}else playPhase(i,CFG.lastTeam||1);};
+  $('bTeam').onclick=()=>UNL('team')?openPop('team'):lockMsg('team');$('bShop').onclick=()=>UNL('shop')?openPop('shop'):lockMsg('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>UNL('mis')?openPop('mis'):lockMsg('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
   $('pop').onclick=e=>{if(e.target===$('pop'))$('pop').style.display='none';};$('bOptP').onclick=()=>openPop('opt');
   const a=$('oAuto'),s=$('oSens'),sv=$('oSensV'),q=$('oQ'),so=$('oSom'),td=$('oTod');
   td.value=CFG.tod||'auto';td.onchange=()=>{CFG.tod=td.value;saveCfg();};

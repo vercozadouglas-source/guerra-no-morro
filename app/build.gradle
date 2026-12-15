@@ -10,8 +10,8 @@ android {
         applicationId 'br.jogo.guerranomorro'
         minSdk 24
         targetSdk 34
-        versionCode 80
-        versionName '8.0'
+        versionCode 90
+        versionName '9.0'
     }
 
     buildTypes {

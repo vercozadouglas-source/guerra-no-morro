@@ -1,5 +1,19 @@
-GUERRA NO MORRO — versão 8.0 — como gerar o APK
+GUERRA NO MORRO — versão 9.0 (definitiva) — como gerar o APK
 ======================================================
+
+NOVIDADES DA VERSÃO 9.0 (DEFINITIVA)
+  - FASES: o jogo começa fechado. São 12 fases (tutorial, Morro, Rei, Horda, Caça-Bandeira,
+    Forças Especiais, chuva, Só Um Fica, baile, Horda difícil, Só Um Fica difícil, Extremo).
+    Cada fase concluída dá moedas e libera o que foi jogado nela: modos, mapas, classes,
+    dificuldades, a loja, o Meu time e as melhorias. O botão CONTINUAR da capa leva à próxima fase.
+  - Bots mais espertos a cada fase: percepção, reação, mira, granada, cobertura, desvio,
+    flanco, cura e quantos miram em você ao mesmo tempo.
+  - Escada de verdade por dentro das casas e prédios: os degraus contornam as paredes, com
+    patamar nos cantos; é só andar, sem pausa e sem escurecer. Lá em cima, a laje.
+  - Casas maiores e mobiliadas (sofá, TV, cama, mesa, geladeira, fogão, estante, plantas),
+    com mais itens aparecendo dentro delas.
+  - Economia: moedas por partida em partes fixas (jogo + abates + objetivo + vitória),
+    prêmio por fase, preços maiores e aba MELHORIAS na loja (colete, granadas, recarga, fôlego).
 
 NOVIDADES DA VERSÃO 8.0
   - Mira vertical: arraste o dedo/mouse para cima e para baixo (opção em Opções > Controles).
