@@ -1,5 +1,16 @@
-GUERRA NO MORRO — versão 9.3 (definitiva) — como gerar o APK
+GUERRA NO MORRO — versão 9.4 (definitiva) — como gerar o APK
 ======================================================
+
+NOVIDADES DA VERSÃO 9.4 — TELAS SEPARADAS E ONLINE MAIS INTELIGENTE
+- Nova TELA INICIAL com 4 cartões: ONLINE, OFFLINE, LOJA e PERSONALIZAR (carreira, missões, idioma e opções ficam no topo).
+- OFFLINE: só fases e modos locais (sem misturar com o online). O botão voltar do celular volta de tela em tela.
+- ONLINE: tela própria. Formatos prontos (1x1, 2x2, 3x3, 4x4, 5x5, 10x10, 3 e 4 equipes), mapa ideal sugerido
+  conforme o número de jogadores, regra e versus/co-op, escolha da equipe com prévia do soldado e resumo da sala.
+- PERSONALIZAR: nome, cores, roupa do time, camuflagem e cor da mira numa tela só.
+- Corrigido: erro de tela em partidas online de 2 equipes (placar), 4 equipes (bandeiras das bocas) e cores
+  das bandeiras; placar de 4 equipes não cobre mais a bússola; meta de abates ajustada ao tamanho da sala.
+- Partida online contra bots rende metade de XP e moedas (evita farmar em 1x1).
+- Gancho para a rede: GuerraOnline.onStartRequest(sala) — se devolver false, o botão JOGAR não inicia partida local.
 
 NOVIDADES DA VERSÃO 9.3 — TERRENO PRONTO PARA O ONLINE
 - Novo modo ONLINE (primeiro da lista): salas com 3 mapas (Morro do Cruzeiro, Feira da Vila, Arena do Quartel),

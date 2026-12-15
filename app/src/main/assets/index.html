@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0b0806">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Guerra no Morro — 9.3</title>
+<title>Guerra no Morro — 9.4</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5}
-#menu{background:radial-gradient(ellipse at 25% 15%,#5a301c 0%,#1c120c 55%,#0b0806 100%);color:#f3e6cf;overflow:hidden;padding:max(6px,1.8vh) max(10px,2vw);align-items:stretch}
+#menu,#hub,#onl{background:radial-gradient(ellipse at 25% 15%,#5a301c 0%,#1c120c 55%,#0b0806 100%);color:#f3e6cf;overflow:hidden;padding:max(6px,1.8vh) max(10px,2vw);align-items:stretch}
 .mw{width:min(1100px,100%);height:100%;margin:0 auto;display:flex;flex-direction:column;gap:max(5px,1.5vh);min-height:0}
 .top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .logo{font-weight:900;font-size:clamp(16px,5.4vh,30px);color:#ffb703;letter-spacing:1px;text-shadow:0 2px 0 #7a2e00;white-space:nowrap}
@@ -41,6 +41,34 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 .team .go{align-self:flex-end;background:rgba(255,255,255,.93);color:#1a1208;border-radius:20px;padding:2px 13px;font-weight:900;font-size:clamp(11px,3.8vh,15px)}
 .team:active{transform:scale(.98)}
 #toast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;border:1px solid rgba(255,183,3,.6);border-radius:12px;padding:6px 14px;font-size:clamp(11px,3.4vh,13px);z-index:7;display:none;max-width:92vw;text-align:center;white-space:pre-line;pointer-events:none}
+
+#hub,#onl{display:none}
+.hubg{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:max(8px,1.6vw)}
+.hc{border:0;border-radius:16px;color:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:max(3px,1vh);padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.45);text-align:center;min-width:0}
+.hc .hi{font-size:clamp(30px,17vh,64px);line-height:1}.hc b{font-size:clamp(14px,6vh,26px);font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.45)}.hc small{font-size:clamp(10px,3.2vh,13px);opacity:.92;max-width:100%}
+.hc:active{transform:scale(.97)}.hc.lk{opacity:.55;filter:grayscale(.7)}
+#hOnl{background:linear-gradient(160deg,#1b78b8,#0b2540)}#hOff{background:linear-gradient(160deg,#d2620d,#4a1d06)}#bShop{background:linear-gradient(160deg,#2f9e5b,#0f3a22)}#bTeam{background:linear-gradient(160deg,#8e44c9,#2a1346)}
+.bk{flex:0 0 auto}
+.ocols{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.45fr 1fr;gap:max(8px,1.6vw)}
+.ocfg{display:flex;flex-direction:column;gap:max(4px,1.2vh);min-height:0;overflow:hidden}
+.osec{display:flex;flex-direction:column;gap:max(2px,.6vh)}.osec>h4{margin:0;font-size:clamp(9.5px,2.9vh,12px);letter-spacing:1px;color:#ffb703;text-transform:uppercase;opacity:.95;display:flex;justify-content:space-between;gap:8px}.osec>h4 em{font-style:normal;color:#9fe3ff;text-transform:none;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:max(4px,.9vw)}.chip{border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#f3e6cf;border-radius:20px;padding:max(2px,.8vh) 11px;font:inherit;font-weight:800;font-size:clamp(11px,3.7vh,15px);cursor:pointer;white-space:nowrap}
+.chip.on{border-color:#4cc9f0;background:rgba(76,201,240,.18)}.chip:active{transform:scale(.95)}.chip.off{opacity:.4}
+.omaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(4px,.9vw)}
+.omap{flex-direction:column;align-items:flex-start!important;gap:0!important;position:relative;border:2px solid rgba(255,255,255,.13);background:rgba(0,0,0,.35);color:#f3e6cf;border-radius:12px;padding:max(3px,1vh) 8px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:7px;text-align:left;min-width:0}
+.omap.on{border-color:#4cc9f0;background:rgba(76,201,240,.16)}.omap .ic{font-size:clamp(16px,6vh,26px)}.omap span{display:flex;flex-direction:column;min-width:0}.omap b{font-size:clamp(10.5px,3.5vh,13.5px);line-height:1.1;max-width:100%}.omap small{font-size:clamp(8.5px,2.7vh,11px);opacity:.75;max-width:100%;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.omap .star{position:absolute;top:-6px;right:6px;background:#ffb703;color:#1a1208;font-size:clamp(8px,2.6vh,10px);font-weight:900;border-radius:8px;padding:0 6px}
+.ostep{display:flex;align-items:center;gap:3px;min-width:0;background:rgba(0,0,0,.3);border-radius:10px;padding:2px 4px;font-size:clamp(10.5px,3.4vh,13px)}.ostep{justify-content:space-between}.ostep span{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:0}.ostep small{font-size:clamp(8.5px,2.7vh,11px);opacity:.8;white-space:nowrap}.ostep b{text-align:center;font-size:clamp(13px,4.6vh,18px);color:#ffd166}.ostep button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;width:clamp(26px,8.5vh,34px);height:clamp(24px,8vh,32px);font-size:clamp(13px,4.2vh,17px);cursor:pointer;font-family:inherit}
+.osteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:max(4px,.9vw)}
+.oside{display:flex;flex-direction:column;gap:max(5px,1.2vh);min-height:0}
+.otm{flex:1 1 auto;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.tsel{position:relative;border:3px solid transparent;border-radius:12px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:5px 7px;overflow:hidden;text-align:left;min-width:0;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.tsel.on{border-color:#fff}.tsel b{font-size:clamp(11px,4vh,16px);text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsel small{font-size:clamp(9px,2.8vh,11px);opacity:.95}
+.tsel .pvc{position:absolute;right:2px;top:2px;height:62%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.osum{font-size:clamp(10px,3.1vh,12.5px);line-height:1.35;color:#ffe3a0;background:rgba(0,0,0,.3);border-radius:10px;padding:max(3px,1vh) 9px}
+.bigGo{border:0;border-radius:14px;background:#ffb703;color:#1a1208;font:inherit;font-weight:900;font-size:clamp(15px,5.6vh,22px);padding:max(7px,2vh);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}.bigGo:active{transform:scale(.97)}
+.nsrv{font-size:clamp(10px,3.2vh,12.5px);opacity:.9}.nsrv i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e9c46a;margin-right:5px}
+#pVis{display:none}#pVis h4{margin:6px 0 4px;color:#ffb703}
 #pop{background:rgba(0,0,0,.72);display:none;z-index:7;padding:max(6px,2vh)}
 .pw{width:min(880px,100%);max-height:100%;background:#21160e;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:max(6px,1.8vh) 14px;display:flex;flex-direction:column;gap:max(5px,1.5vh);color:#f3e6cf;overflow:hidden}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(15px,5vh,20px)}
@@ -113,18 +141,33 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
 <canvas id="c"></canvas>
 <div id="menu" class="ov" style="display:none">
  <div class="mw">
-  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.3</em></div><div id="prof" class="prof"></div>
-   <button class="ib" id="bTeam" aria-label="Meu time">👥</button><button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bShop" aria-label="Loja">🛒</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
+  <div class="top"><button class="ib bk" id="bBackO" aria-label="Início">◀</button><div class="logo">🎮 OFFLINE</div><div id="prof" class="prof"></div>
+   <button class="ib" id="bOptO" aria-label="Opções">⚙️</button><button class="ib" id="bHelpO" aria-label="Como jogar">❓</button></div>
   <div class="row" id="modes"></div>
   <div class="row sm" id="sub"></div>
   <div class="teams" id="teams"></div>
  </div>
 </div>
+<div id="hub" class="ov"><div class="mw">
+  <div class="top"><div class="logo">GUERRA <span>NO</span> MORRO<em>9.4</em></div><div id="profH" class="prof"></div>
+   <button class="ib" id="bLang" aria-label="Idioma">🌐</button><button class="ib" id="bCar" aria-label="Carreira">🏆</button><button class="ib" id="bMis" aria-label="Missões">🏅</button><button class="ib" id="bOpt" aria-label="Opções">⚙️</button><button class="ib" id="bHelp" aria-label="Como jogar">❓</button></div>
+  <div class="hubg">
+   <button class="hc" id="hOnl"><span class="hi">🌐</span><b>Online</b><small id="hOnlS"></small></button>
+   <button class="hc" id="hOff"><span class="hi">🎮</span><b>Offline</b><small id="hOffS"></small></button>
+   <button class="hc" id="bShop"><span class="hi">🛒</span><b>Loja</b><small id="hShopS"></small></button>
+   <button class="hc" id="bTeam"><span class="hi">🎨</span><b>Personalizar</b><small id="hTeamS"></small></button>
+  </div>
+ </div></div>
+<div id="onl" class="ov"><div class="mw">
+  <div class="top"><button class="ib bk" id="bBackN" aria-label="Início">◀</button><div class="logo">🌐 ONLINE</div><div id="profN" class="prof"></div></div>
+  <div class="ocols"><div class="ocfg" id="onlCfg"></div>
+   <div class="oside"><div class="osec"><h4>Sua equipe</h4></div><div class="otm" id="onlTeams"></div><div class="osum" id="onlSum"></div><button class="bigGo" id="onlGo">▶ JOGAR</button></div></div>
+ </div></div>
 <div id="toast"></div>
 <div id="edit" class="ov"><div class="ebar">✋ Arraste os botões para onde seu dedo prefere <button id="eReset" style="background:#3a3a3a;color:#fff">↺ Padrão</button><button id="eSave" style="background:#ffb703;color:#1a1208">✓ Salvar</button></div></div>
 <div id="pop" class="ov"><div class="pw"><div class="ph"><b id="popT"></b><button class="ib" id="popX" aria-label="Fechar">✕</button></div>
  <div id="pOpt" class="ot">
-  <div class="otabs" id="oTabs"><button data-t="ctl">🎮<b>Controles</b></button><button data-t="img">🖥️<b>Imagem</b></button><button data-t="som">🔊<b>Som</b></button><button data-t="jogo">⚔️<b>Jogo</b></button><button data-t="vis">🎨<b>Visual</b></button></div>
+  <div class="otabs" id="oTabs"><button data-t="ctl">🎮<b>Controles</b></button><button data-t="img">🖥️<b>Imagem</b></button><button data-t="som">🔊<b>Som</b></button><button data-t="jogo">⚔️<b>Jogo</b></button></div>
   <div class="opan">
    <div class="og" data-tab="ctl">
     <label class="o">🎯 Tiro automático <input type="checkbox" id="oAuto"></label>
@@ -163,13 +206,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:syste
  <div id="pShop"></div>
  <div id="pCar"></div>
  <div id="pTeam"></div>
+ <div id="pVis"></div>
  <div id="pHelp"></div>
 </div></div>
 <div id="board" class="ov"><div class="bw" id="bw"></div></div>
 <div id="pause" class="ov"><h2>⏸ Pausado</h2><div class="pb"><button id="bCont">▶ Continuar</button><button id="bOptP" class="sec">⚙️ Opções</button><button id="bRest" class="sec">↻ Recomeçar</button><button id="bMenu" class="sec">🏠 Menu</button></div></div>
 <div id="rot" class="ov"><div style="font-size:42px">↻</div>Gire o celular para jogar deitado</div>
 <div id="load" class="ov"><div class="lic" id="lIc">🏚️</div><div class="lt" id="lT">Carregando o morro…</div><div class="lm" id="lM"></div><div class="lb"><i></i></div><div class="tip" id="lTip"></div></div>
-<div id="title" class="ov"><div class="tw"><div><h1 class="pich" id="tTitle"><div class="l1">GUERRA</div><div class="l2"><span class="no">NO</span>MORRO</div></h1><div class="tsub">tiroteio em primeira pessoa · versão definitiva 9.0</div></div><div class="tbtn"><button id="tEnter">ENTRAR<small>todos os modos</small></button><button id="tQuick">⚡ PARTIDA SIMPLES<small>Só Um Fica · todo mundo contra todo mundo</small></button></div></div><div class="thint" id="tHint">🔊 toque para ligar o som</div></div>
+<div id="title" class="ov"><div class="tw"><div><h1 class="pich" id="tTitle"><div class="l1">GUERRA</div><div class="l2"><span class="no">NO</span>MORRO</div></h1><div class="tsub">tiroteio em primeira pessoa · versão definitiva 9.4</div></div><div class="tbtn"><button id="tEnter">ENTRAR<small>todos os modos</small></button><button id="tQuick">⚡ PARTIDA SIMPLES<small>Só Um Fica · todo mundo contra todo mundo</small></button></div></div><div class="thint" id="tHint">🔊 toque para ligar o som</div></div>
 <div id="err"></div>
 
 <script>
@@ -242,7 +286,7 @@ Pequenos|Small|Petits
 Som|Sound|Son
 Só Um Fica · todo mundo contra todo mundo|Last One Standing · free for all|Dernier debout · chacun pour soi
 Visual|Visual|Visuel
-tiroteio em primeira pessoa · versão definitiva 9.3|first-person shooter · definitive version 9.3|jeu de tir à la première personne · version définitive 9.3
+tiroteio em primeira pessoa · versão definitiva 9.4|first-person shooter · definitive version 9.4|jeu de tir à la première personne · version définitive 9.4
 todos os modos|all modes|tous les modes
 Mira para cima e para baixo|Aim up and down|Viser vers le haut et le bas
 Padrão|Default|Par défaut
@@ -398,6 +442,18 @@ Escada: ande para frente, subindo os degraus|Stairs: walk forward up the steps|E
 Abertura da escada: ande até ela para descer|Stairwell: walk into it to go down|Cage d'escalier : avancez pour descendre
 Você subiu na laje! Volte pela abertura da escada para descer|You reached the roof! Use the stairwell opening to go back down|Vous êtes sur le toit ! Reprenez l'escalier pour redescendre
 Online|Online|En ligne
+Personalizar|Customize|Personnaliser
+JOGAR|PLAY|JOUER
+Formato|Format|Format
+Mapa|Map|Carte
+Regra|Rule|Règle
+Sua equipe|Your team|Votre équipe
+★ ideal|★ best|★ idéal
+humanos (time)|humans (team)|humains (équipe)
+roupas e melhorias|outfits and upgrades|tenues et améliorations
+nomes|names|noms
+mira|crosshair|réticule
+🔒 Domínio não existe neste mapa|🔒 Domination is not on this map|🔒 La domination n'existe pas sur cette carte
 Domine as 5 bocas|Hold the 5 hotspots|Tenez les 5 points
 salas · até 20|rooms · up to 20|salons · jusqu'à 20
 Mata-mata|Deathmatch|Match à mort
@@ -443,7 +499,8 @@ const PHR=[
  ['capturas','captures','captures'],['Você','You','Vous'],['Pegou ','Picked up ','Récupéré '],['onda','wave','vague'],['Defenda','Defend','Défendez'],
  ['Elimine as outras equipes','Eliminate the other teams','Éliminez les autres équipes'],['Tome as bandeiras','Capture the flags','Prenez les drapeaux'],
  [' equipes × ',' teams × ',' équipes × '],[' jogadores',' players',' joueurs'],[' humanos',' humans',' humains'],[' humano',' human',' humain'],[' no total',' in total',' au total'],
- ['Mata-mata','Deathmatch','Match à mort'],
+ ['Mata-mata','Deathmatch','Match à mort'],[' jog.',' pl.',' j.'],['até ','up to ','jusqu\'à '],[' mapas',' maps',' cartes'],['fases ','stages ','niveaux '],['modos','modes','modes'],[' equipes',' teams',' équipes'],
+ [' vagas reservadas para amigos',' slots reserved for friends',' places réservées aux amis'],[' vaga reservada para amigos',' slot reserved for friends',' place réservée aux amis'],['bots até entrarem','bots until they join','bots jusqu\'à leur arrivée'],['300 pontos','300 points','300 points'],
  ['Pistola','Pistol','Pistolet'],['Fuzil','Rifle','Fusil'],['Escopeta','Shotgun','Fusil à pompe'],['Submetralhadora','SMG','Pistolet-mitrailleur'],
 ];
 const _lead=/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*?)(\s*)$/;
@@ -1328,6 +1385,22 @@ function personDead(g,o,S,SD){
   g.fillStyle=S;el(g,14,20,7,8);g.fill();g.fillStyle=o.head==='bandana'?'#141414':o.hc;el(g,10,19,4,7.5);g.fill();
   ln(g,32,3,74,7,4,'#1d1d20');
 }
+// bandeiras (dono 0..4, dois quadros balançando); refeitas quando as cores das equipes mudam (modo online)
+function buildFlagSprites(){
+  SP.flag=[];
+  for(let ow=0;ow<=4;ow++){SP.flag[ow]=[];
+    const col=ow&&TEAMS[ow]?TEAMS[ow].color:'#f2f2f2';
+    for(let f=0;f<2;f++){const c=cvs(48,144),g=g2(c);
+      g.fillStyle='#8c8c8c';g.fillRect(9,132,22,12);g.fillStyle='#b5b5b5';g.fillRect(9,132,22,3);
+      const pg=g.createLinearGradient(17,0,23,0);pg.addColorStop(0,'#9a9a9a');pg.addColorStop(0.5,'#eeeeee');pg.addColorStop(1,'#7a7a7a');g.fillStyle=pg;g.fillRect(18,6,4,128);
+      g.fillStyle='#e8c35a';el(g,20,5,3.5,3.5);g.fill();
+      g.fillStyle=col;g.beginPath();g.moveTo(22,9);
+      for(let x=22;x<=46;x+=2)g.lineTo(x,9+Math.sin((x-22)/24*TAU+f*Math.PI)*2.5);
+      for(let x=46;x>=22;x-=2)g.lineTo(x,35+Math.sin((x-22)/24*TAU+f*Math.PI)*2.5);
+      g.closePath();g.fill();
+      g.fillStyle=ow?'rgba(255,255,255,.9)':'#555';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?3:7;g.lineTo(34+Math.cos(a)*q,22+Math.sin(a)*q);}g.closePath();g.fill();
+      SP.flag[ow][f]=finishSprite(c,true);}}
+}
 function buildSprites(){
   SP.p={};
   SP.sf={};
@@ -1344,20 +1417,7 @@ function buildSprites(){
       const c=cvs(128,32);personDead(g2(c),o,S,SD);set.dead=finishSprite(c,true);
       store[t][s]=set;
     }}
-  // bandeiras (dono 0..3, dois quadros balançando)
-  SP.flag=[];
-  for(let ow=0;ow<4;ow++){SP.flag[ow]=[];
-    const col=ow?TEAMS[ow].color:'#f2f2f2';
-    for(let f=0;f<2;f++){const c=cvs(48,144),g=g2(c);
-      g.fillStyle='#8c8c8c';g.fillRect(9,132,22,12);g.fillStyle='#b5b5b5';g.fillRect(9,132,22,3);
-      const pg=g.createLinearGradient(17,0,23,0);pg.addColorStop(0,'#9a9a9a');pg.addColorStop(0.5,'#eeeeee');pg.addColorStop(1,'#7a7a7a');g.fillStyle=pg;g.fillRect(18,6,4,128);
-      g.fillStyle='#e8c35a';el(g,20,5,3.5,3.5);g.fill();
-      g.fillStyle=col;g.beginPath();g.moveTo(22,9);
-      for(let x=22;x<=46;x+=2)g.lineTo(x,9+Math.sin((x-22)/24*TAU+f*Math.PI)*2.5);
-      for(let x=46;x>=22;x-=2)g.lineTo(x,35+Math.sin((x-22)/24*TAU+f*Math.PI)*2.5);
-      g.closePath();g.fill();
-      g.fillStyle=ow?'rgba(255,255,255,.9)':'#555';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?3:7;g.lineTo(34+Math.cos(a)*q,22+Math.sin(a)*q);}g.closePath();g.fill();
-      SP.flag[ow][f]=finishSprite(c,true);}}
+  buildFlagSprites();
   // itens
   let c=cvs(48,26),g=g2(c);g.fillStyle='#3f5a2b';rr(g,2,8,44,17,3);g.fill();g.fillStyle='#2c4220';g.fillRect(2,14,44,2);g.fillStyle='#e8c35a';g.fillRect(4,18,8,3);
   ln(g,6,6,42,4,4,'#151515');ln(g,26,6,24,11,3,'#151515');ln(g,36,5,44,8,3,'#151515');SP.itemF=finishSprite(c,true);
@@ -2074,7 +2134,7 @@ function shoot(e,ang,extra,opt){
         hit=o;ht=t;}
     }
     const vt=vehRay(e.x,e.y,dx,dy,ht);
-    if(vt>=0&&vt<ht){ht=vt;hit=null;puff(e.x+dx*vt,e.y+dy*vt,1+R(),'dust',2);if(e.team!==3)damageVehicle(w.dmg*0.12*(e.isP?1:0.5),e);if(k<3)tracers.push({x0:e.x,y0:e.y,x1:e.x+dx*vt,y1:e.y+dy*vt,t:0.07,team:e.team,src:e});continue;}
+    if(vt>=0&&vt<ht){ht=vt;hit=null;puff(e.x+dx*vt,e.y+dy*vt,1+R(),'dust',2);if(GM==='online'||e.team!==3)damageVehicle(w.dmg*0.12*(e.isP?1:0.5),e);if(k<3)tracers.push({x0:e.x,y0:e.y,x1:e.x+dx*vt,y1:e.y+dy*vt,t:0.07,team:e.team,src:e});continue;}
     const hx=e.x+dx*ht,hy=e.y+dy*ht;
     if(!hit&&wd<w.range){const tx=Math.floor(e.x+dx*(wd+0.03)),ty=Math.floor(e.y+dy*(wd+0.03));if(inB(tx,ty))hitTile(ty*W+tx,w.dmg*(e.isP?1:0.5));}
     if(hit){
@@ -2786,7 +2846,7 @@ const TUT_STEPS=[
  {ic:'💣',t:'Toque na GRANADA para jogar para onde você olha',btn:'g',pc:'aperte G',init(){player.gren=Math.max(player.gren,2);TUT.g0=player.gren;},done(){return player.gren<TUT.g0;}},
  {ic:'🏆',t:'Pronto! Agora é contigo. Boa sorte no morro!',init(){TUT.endT=2.8;},done(){return false;}}];
 function offerTutorial(){
-  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar','pTeam'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎓 Primeira vez no morro?';
+  showEl('pop');for(const id of ['pOpt','pMis','pShop','pCar','pTeam','pVis'])$(id).style.display='none';$('pHelp').style.display='block';$('popT').textContent='🎓 Primeira vez no morro?';
   $('pHelp').innerHTML=`<div class="hp"><span class="hic">🎓</span><div><p>Faça o <b>tutorial</b>: em 1 minuto você aprende a andar, mirar, atirar, agachar, dar carrinho, pegar arma e jogar granada.</p><p>Ganha <b>150 🪙</b> na primeira vez.</p></div></div><div class="hn"><button class="ob o" id="tYes" style="min-width:180px">🎓 Fazer agora</button><button class="o" id="tNo" style="min-width:140px;border:0;color:#fff;font:inherit;cursor:pointer;justify-content:center">Agora não</button></div>`;
   $('tYes').onclick=()=>{$('pop').style.display='none';startTutorial();};$('tNo').onclick=()=>{$('pop').style.display='none';PROF.tut=PROF.tut||'skip';saveProf();};
 }
@@ -2962,7 +3022,7 @@ function normRoom(r){
   o.humans=h;o.bots=o.total-h;
   o.team=clamp(n(o.team)||1,1,o.teams);
   o.time=clamp(n(o.time)||480,120,1800);
-  o.limit=clamp(n(o.limit)||(o.rule==='dom'?300:40),10,999);
+  o.limit=clamp(n(o.limit)||(o.rule==='dom'?300:clamp(o.total*2,10,40)),10,999);
   o.seed=n(o.seed)||1;
   return o;
 }
@@ -3064,7 +3124,7 @@ const ONLINE={
   get room(){return ROOM;},get slots(){return ONL_SLOTS;},limits:ONL_LIM,maps:ONL_MAPS,rules:ONL_RULES,BTN,
   normalize:normRoom,
   // monta a sala e começa a partida local (o servidor chama com a configuração do lobby; team = equipe do jogador local)
-  start(cfg){const r=normRoom(cfg);CFG.mode='online';CFG.onl=Object.assign({},cfg||{});saveCfg();startMatch(r.team);return ROOM;},
+  start(cfg){const r=normRoom(cfg);if(CFG.mode!=='online')CFG.offMode=CFG.mode;CFG.mode='online';CFG.onl=Object.assign({},cfg||{});saveCfg();startMatch(r.team);return ROOM;},
   // toma o lugar de um bot-reserva: vira humano remoto (corpo no motor, comandos pela rede)
   claim(slotId,name){const e=entSlot(slotId);if(!e||e===player||!ONL_SLOTS[slotId]||!ONL_SLOTS[slotId].human)return false;
     e.hum=true;e.cmd={mv:0,st:0,yaw:e.a,pitch:0,btn:0,seq:0};e.bprev=0;if(name)e.name=String(name).slice(0,14);e.ai.path=[];e.ai.tgt=null;e.escort=false;return true;},
@@ -3137,7 +3197,7 @@ function explode(g){
     if(!ONLINE.client)damage(o,GM==="br"&&g.owner&&!g.owner.isP&&!o.isP?dmg*0.45:dmg,g.owner,{gren:true});
   }
   booms.push({x:g.x,y:g.y,t:0.55});
-  if(VEH&&!VEH.dead&&g.team!==3){const dv=Math.hypot(VEH.x-g.x,VEH.y-g.y);if(dv<4.5)damageVehicle(300*(1-dv/4.5),g.owner);}
+  if(VEH&&!VEH.dead&&(GM==='online'||g.team!==3)){const dv=Math.hypot(VEH.x-g.x,VEH.y-g.y);if(dv<4.5)damageVehicle(300*(1-dv/4.5),g.owner);}
   for(let yy=Math.floor(g.y-3);yy<=g.y+3;yy++)for(let xx=Math.floor(g.x-3);xx<=g.x+3;xx++){if(!inB(xx,yy))continue;const d=Math.hypot(xx+.5-g.x,yy+.5-g.y);if(d<2.8)hitTile(yy*W+xx,230*(1-d/3));}
   puff(g.x,g.y,0.4,'fire',14);puff(g.x,g.y,0.6,'smoke',10);puff(g.x,g.y,0.3,'dust',8);
   if(player){const dp=Math.hypot(g.x-player.x,g.y-player.y);shake=Math.max(shake,clamp(0.55-dp*0.05,0,0.55));
@@ -3335,6 +3395,7 @@ function startMatch(t){
   if(GM==='online'){ROOM=normRoom(Object.assign({},CFG.onl||{},{team:t}));ONL_SLOTS=buildSlots(ROOM);NETEV=[];ONL_TICK=0;RNG=CFG.onl&&CFG.onl.seed?mulberry(ROOM.seed):Math.random;onlTeams(ROOM.teams,ROOM.map);}else RNG=Math.random;
   MODE=GM==='sf'?'sf':'morro';
   TEAMS=GM==='online'?TEAMS_ONL:GM==='sf'?TEAMS_SF:GM==='horda'?TEAMS_H:GM==='treino'?TEAMS_T:TEAMS_M;if(GM!=='online')applyCustomTeam(t);NT=GM==='online'?ROOM.teams:GM==='morro'||GM==='rei'||GM==='br'||GM==='ctf'?3:4;
+  buildFlagSprites();
   MAPVAR=GM==='online'?ONL_MAPS[ROOM.map].var:(GM==='morro'||GM==='horda'||GM==='rei'||GM==='br'||GM==='ctf')&&MAPS[CFG.map]?CFG.map:'classico';
   const tod=GM==='online'?ONL_MAPS[ROOM.map].tod:MAPVAR==='feira'?'dia':MAPVAR==='chuva'?'chuva':MAPVAR==='baile'?'noite':GM==='treino'?'dia':(CFG.tod==='auto'?['tarde','tarde','noite','dia'][(R()*4)|0]:CFG.tod);
   applyTOD(tod);
@@ -3393,7 +3454,7 @@ function startMatch(t){
   itemT=2;matchT=GM==='online'?ROOM.time:GM==='sf'?420:GM==='ctf'?CTF_TIME:GM==='morro'||GM==='rei'?MATCH:1e9;hitFlash=0;mapOn=false;paused=false;hintT=12;introT=GM==='treino'?1.2:3.2;endT=0;applyUpgrades(player);
   VM.sw=1;VM.shells=[];VM.rec=0;VM.recV=0;VM.pump=0;VM.throwT=0;banner.time=0;msg.time=0;fadeT=0;shake=0;killMark=0;hitMark=0;
   RINGC=[pack(240,240,240)];for(let k=1;k<=Math.min(NT,4);k++)RINGC.push(pack(...hexRgb(TEAMS[k].color)));RINGT=RINGC;
-  $('menu').style.display='none';$('pause').style.display='none';$('board').style.display='none';
+  hideScreens();$('pause').style.display='none';$('board').style.display='none';
   refreshMissions();
   state='play';sfx('count');musStart(GM==='sf'||GM==='br'?'sf':GM==='horda'?'horda':GM==='treino'?'treino':MAPVAR==='baile'?'baile':'morro');
 }
@@ -3426,10 +3487,11 @@ function endMatch(){
   const campL=campResult(won);if(campL.length)lines=campL.concat(lines);
   const before=levelOf(PROF.xp);
   // moedas por partes, sempre na mesma conta: jogar + abates + objetivo + vitória
-  const CB=GM==='treino'?{j:0,k:0,o:0,v:0}:{j:10,k:Math.min(60,ST.kills*3),o:Math.min(45,ST.caps*8+(GM==='horda'&&HORDE?Math.max(0,HORDE.wave-1)*5:0)+(GM==='br'?Math.max(0,20-((player.out?player.place:1)-1)*2):0)),v:won?30:0};
+  const CB=GM==='treino'?{j:0,k:0,o:0,v:0}:GM==='online'?{j:5,k:Math.min(30,ST.kills*2),o:0,v:won?15:0}:{j:10,k:Math.min(60,ST.kills*3),o:Math.min(45,ST.caps*8+(GM==='horda'&&HORDE?Math.max(0,HORDE.wave-1)*5:0)+(GM==='br'?Math.max(0,20-((player.out?player.place:1)-1)*2):0)),v:won?30:0};
   const coins=CB.j+CB.k+CB.o+CB.v;PROF.coins+=coins;
   {const S=PROF.st;S.shots+=ST.shots;S.hits+=ST.hits;S.deaths+=ST.deaths;S.caps+=ST.caps;S.time+=Math.round(time);S.modes[GM]=(S.modes[GM]||0)+1;
    const dd=new Date();PROF.hist.unshift({d:String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0'),m:GM,w:won,r:GM==='br'?(player.out?player.place+'º':'1º'):GM==='horda'?'onda '+(HORDE?HORDE.wave:0):won?'vitória':'derrota',k:ST.kills,xp:matchXP});PROF.hist=PROF.hist.slice(0,8);}
+  if(GM==='online')matchXP=Math.round(matchXP*0.5);   // partida online contra bots rende metade (evita "farmar" em 1x1)
   PROF.xp+=matchXP;PROF.matches++;if(won)PROF.wins++;PROF.kills+=ST.kills;PROF.hs+=ST.hs;PROF.best=Math.max(PROF.best,ST.best);saveProf();
   const doneM=PROF.mis.filter(m=>m.done).map(m=>MDEF[m.id].txt);
   const after=levelOf(PROF.xp),acc=ST.shots?Math.min(100,Math.round(100*ST.hits/ST.shots)):0;
@@ -3886,8 +3948,8 @@ function drawHUD(){
   else if(GM==='horda')drawHordePanel();
   else if(GM==='treino'){if(!TUT)drawRangePanel();}
   else{let x=10;
-  for(let t=1;t<=3;t++){const s=`${TEAMS[t].short} ${Math.floor(pts[t])}`;ctx.font='bold 13px system-ui,sans-serif';const w=ctx.measureText(s).width+16;
-    pill(x,8,w,24,'rgba(0,0,0,.5)',t===player.team?'#fff':null);ctx.fillStyle=TEAMS[t].color;ctx.beginPath();ctx.arc(x+9,20,4,0,TAU);ctx.fill();txt(s,x+15,13,13,'#fff');x+=w+6;}}
+  const cp=NT>3,fs=cp?11:13;for(let t=1;t<=NT;t++){const s=`${TEAMS[t].short} ${Math.floor(pts[t])}`;ctx.font=`bold ${fs}px system-ui,sans-serif`;const w=ctx.measureText(s).width+(cp?13:16);
+    pill(x,8,w,24,'rgba(0,0,0,.5)',t===player.team?'#fff':null);ctx.fillStyle=TEAMS[t].color;ctx.beginPath();ctx.arc(x+(cp?7:9),20,cp?3:4,0,TAU);ctx.fill();txt(s,x+(cp?12:15),13,fs,'#fff');x+=w+(cp?3:6);}}
   const HY=MODE==='sf'?28:0;ctx.save();ctx.translate(0,HY);
   // vida e colete
   const bw=150;
@@ -4497,7 +4559,7 @@ const RADIO={
 const RLAST={},VOICES={};let radioT=0;
 function loadVoices(){try{for(const v of speechSynthesis.getVoices()){const k=v.lang.replace('_','-');if(!VOICES[k]||v.localService)VOICES[k]=v;const s=k.slice(0,2);if(!VOICES[s])VOICES[s]=v;}}catch(_){}}
 try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}}catch(_){}
-function radioSet(e){if(MODE==='sf')return RADIO[['','bope','seal','sas','gign'][e.team]];return e.team===3?RADIO.pm:RADIO.m;}
+function radioSet(e){if(MODE==='sf')return RADIO[['','bope','seal','sas','gign'][e.team]];return e.team===3&&GM!=='online'?RADIO.pm:RADIO.m;}
 function radio(e,kind,force){if(LANG!=='pt')return;
   if(!player||state!=='play'||!e)return;
   if(e===player||e.team!==player.team){ // procura um colega para falar
@@ -4714,7 +4776,7 @@ window.__guerraBack=()=>{
     if(state==='replay'){skipReplay();return 'ok';}
     if($('board').style.display!=='none'&&$('board').style.display!==''){$('bOk').click();return 'ok';}
     if(state==='play'){setPause(!paused);return 'ok';}
-    if(state==='menu'){$('menu').style.display='none';showTitle();return 'ok';}
+    if(state==='menu'){if(SCREEN!=='hub'){goScreen('hub');return 'ok';}hideScreens();showTitle();return 'ok';}
   }catch(e){}
   return 'sair';
 };
@@ -4830,7 +4892,7 @@ function drawCoverBody(ctx,dt){
   const bg=ctx.createLinearGradient(0,vh*0.7,0,vh);bg.addColorStop(0,'rgba(0,0,0,0)');bg.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=bg;ctx.fillRect(0,vh*0.7,vw,vh*0.3);
 }
 function showTitle(){
-  state='title';COVER.t=0;COVER.key='';showEl('title');try{lockButtons();}catch(_){}$('menu').style.display='none';
+  state='title';COVER.t=0;COVER.key='';showEl('title');try{lockButtons();}catch(_){}hideScreens();
   const tt=$('tTitle');if(!tt.dataset.ok){tt.dataset.ok=1;for(const d of tt.querySelectorAll('.l1,.l2')){const nodes=[...d.childNodes];d.innerHTML='';for(const nd of nodes){if(nd.nodeType===3){for(const ch of nd.textContent){const s=document.createElement('span');s.textContent=ch;s.style.transform=`rotate(${((Math.random()-0.5)*7).toFixed(1)}deg) translateY(${((Math.random()-0.5)*4).toFixed(1)}px)`;d.appendChild(s);}}else d.appendChild(nd);}}}
   $('tHint').style.display=SND.c?'none':'block';
 }
@@ -4840,10 +4902,10 @@ const TIPS=['Agachado você atira mais certo e demora mais para ser visto.','Cor
  'Recarregar com bala no pente é mais rápido (recarga tática).','7 abates seguidos chamam o morteiro; 10 chamam o helicóptero.','Granada derruba o caveirão da PM.','Barricadas e barracas quebram com tiro e explosão.',
  'O silenciador esconde seus tiros do radar dos inimigos.','No Rei do Morro, a coroa troca de lugar a cada 45 segundos.','Sem bala? Troque de arma tocando na munição.','Na Horda, a cada 5 ondas vem um chefão.','Missões dão XP e moedas. Moedas liberam roupas na loja.'];
 function startWithLoading(t){
-  const gm=CFG.mode,M=TUTREQ?['tut','🎓','Tutorial']:MODES.find(m=>m[0]===gm)||MODES[0];
-  $('lIc').textContent=M[1];$('lT').textContent=M[2];$('lM').textContent=gm==='sf'?'Armazém das Forças Especiais':gm==='treino'?'Estande de tiro':MAPS[CFG.map]?MAPS[CFG.map].name+' · '+MAPS[CFG.map].txt:'';
+  const gm=CFG.mode,M=TUTREQ?['tut','🎓','Tutorial']:MODES.find(m=>m[0]===gm)||MODES[0];const OR=gm==='online'?normRoom(CFG.onl||{}):null;
+  $('lIc').textContent=M[1];$('lT').textContent=M[2];$('lM').textContent=OR?ONL_MAPS[OR.map].name+' · '+OR.teams+' equipes · '+OR.total+' jogadores':gm==='sf'?'Armazém das Forças Especiais':gm==='treino'?'Estande de tiro':MAPS[CFG.map]?MAPS[CFG.map].name+' · '+MAPS[CFG.map].txt:'';
   $('lTip').textContent='💡 '+TIPS[(Math.random()*TIPS.length)|0];
-  const L=$('load');L.style.opacity='1';showEl('load');$('menu').style.display='none';$('title').style.display='none';
+  const L=$('load');L.style.opacity='1';showEl('load');hideScreens();$('title').style.display='none';
   const t0=performance.now();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     try{startMatch(t);}catch(e){reportErr(e);}
@@ -4854,7 +4916,7 @@ function startWithLoading(t){
 // ---- editor de botões ----
 const EDIT={items:null,drag:null,ox:0,oy:0,back:null};
 function editItems(){return[['f',FIRE,'ATIRAR','🎯'],['a',ADSB,'MIRAR','🔍'],['g',GREN,'GRANADA','💣'],['c',CROUCH,'AGACHAR','🧎'],['h',ABIL,'FUNÇÃO','⚡'],['w',WPN,'ARMA','🔫']].concat(CFG.lfire?[['l',LFIRE,'TIRO','🎯']]:[]);}
-function openEditor(){EDIT.back=state;state='edit';EDIT.items=editItems();$('pop').style.display='none';$('pause').style.display='none';$('menu').style.display='none';showEl('edit');}
+function openEditor(){EDIT.back=state;state='edit';EDIT.items=editItems();$('pop').style.display='none';$('pause').style.display='none';hideScreens();showEl('edit');}
 function closeEditor(save){
   if(!save){CFG.lay=EDIT.saved||{};}else saveCfg();
   $('edit').style.display='none';state=EDIT.back==='play'?'play':'menu';
@@ -4968,8 +5030,8 @@ const HELP=[
 let helpI=0,toastT=null;
 function toast(t,sec){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.display='none';},(sec||4)*1000);}
 function openPop(kind){
-  showEl('pop');$('popT').textContent='';$('pOpt').style.display=kind==='opt'?'grid':'none';$('pMis').style.display=kind==='mis'?'grid':'none';$('pHelp').style.display=kind==='help'?'block':'none';$('pShop').style.display=kind==='shop'?'block':'none';$('pCar').style.display=kind==='car'?'block':'none';$('pTeam').style.display=kind==='team'?'block':'none';
-  if(kind==='team'){$('popT').textContent='👥 Meu time';drawTeam();}
+  showEl('pop');$('popT').textContent='';$('pOpt').style.display=kind==='opt'?'grid':'none';$('pMis').style.display=kind==='mis'?'grid':'none';$('pHelp').style.display=kind==='help'?'block':'none';$('pShop').style.display=kind==='shop'?'block':'none';$('pCar').style.display=kind==='car'?'block':'none';$('pTeam').style.display=kind==='cust'?'block':'none';$('pVis').style.display=kind==='cust'?'block':'none';
+  if(kind==='cust'){$('popT').textContent='🎨 Personalizar';fillVisualOpts();if(UNL('team'))drawTeam();else $('pTeam').innerHTML=`<p style="margin:4px 0">🔒 Nome, cores e roupa do seu time liberam na Fase ${unlockAt('team')}.</p>`;if(!$('pVis').dataset.h){$('pVis').dataset.h=1;$('pVis').insertAdjacentHTML('afterbegin','<h4>Visual</h4>');}}
   if(kind==='opt'){$('popT').textContent='⚙️ Opções';fillVisualOpts();tabOpt(OPT_TAB);}
   if(kind==='mis'){$('popT').textContent='🏅 Missões';$('pMis').innerHTML=misHTML();}
   if(kind==='shop'){if(SHOP_TAB==='up'&&!UNL('up'))SHOP_TAB='outfit';$('popT').innerHTML=`🛒 Loja <small style="font-size:.7em;color:#ffd166;margin-left:10px">${PROF.coins} 🪙</small>`;drawShop();}
@@ -5094,7 +5156,7 @@ function drawShop(){
     $('prof').innerHTML=profHTML();drawShop();};
 }
 // carreira
-const MODE_NAME={br:'⚡ Só Um Fica',morro:'🏚️ Morro',rei:'👑 Rei',ctf:'🚩 Caça-Bandeira',sf:'🎖️ F. Especiais',horda:'🛡️ Horda',treino:'🎯 Treino'};
+const MODE_NAME={online:'🌐 Online',br:'⚡ Só Um Fica',morro:'🏚️ Morro',rei:'👑 Rei',ctf:'🚩 Caça-Bandeira',sf:'🎖️ F. Especiais',horda:'🛡️ Horda',treino:'🎯 Treino'};
 function careerHTML(){
   const S=PROF.st,kd=(PROF.kills/Math.max(1,S.deaths)).toFixed(2),acc=S.shots?Math.round(100*S.hits/S.shots):0;
   const fav=Object.entries(S.modes).sort((a,b)=>b[1]-a[1])[0];
@@ -5102,20 +5164,99 @@ function careerHTML(){
   const hist=PROF.hist.length?PROF.hist.map(h=>`<div><span>${h.d}</span><span>${MODE_NAME[h.m]||h.m}</span><span class="${h.w?'w':''}">${h.r}</span><span>💀${h.k}</span><span>+${h.xp} XP</span></div>`).join(''):'<div>Nenhuma partida ainda — bora jogar!</div>';
   return `<div class="car"><div class="cst">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><div class="chi"><b style="font-size:clamp(11px,3.5vh,14px)">Últimas partidas</b>${hist}</div></div>`;
 }
+// ---- telas: início (hub), offline e online ----
+let SCREEN='hub';
+function hideScreens(){for(const id of ['menu','hub','onl'])$(id).style.display='none';}
+function setProf(){const h=profHTML();for(const el of document.querySelectorAll('.prof'))el.innerHTML=h;}
+function goScreen(n){SCREEN=n;showMenu('');}
 function showMenu(res){
-  showEl('menu');$('pop').style.display='none';musStart('menu');
-  $('prof').innerHTML=profHTML();
+  hideScreens();$('pop').style.display='none';
+  if(SCREEN==='online')return showOnline(res);
+  if(SCREEN==='offline')return showOffline(res);
+  return showHub(res);
+}
+
+// ---- tela ONLINE: formato, mapa, regra e equipe numa tela só, com sugestões automáticas ----
+const ONL_PRE=[['1x1',2,1],['2x2',2,2],['3x3',2,3],['4x4',2,4],['5x5',2,5],['10x10',2,10],['3 equipes',3,6],['4 equipes',4,5]];
+const onlRecMap=n=>n<=4?'arena':n<=12?'feira':'morro';
+function onlSet(patch){
+  const base=Object.assign({},CFG.onl||{});delete base.limit;delete base.seed;
+  let auto=base.mapAuto!==false;
+  if(patch.map)auto=false;                                   // escolheu o mapa à mão: para de sugerir
+  else if(auto&&(('teams' in patch)||('perTeam' in patch)))patch.map=onlRecMap(normRoom(Object.assign({},base,patch)).total);
+  const r=normRoom(Object.assign(base,patch));
+  CFG.onl={map:r.map,rule:r.rule,mode:r.mode,teams:r.teams,perTeam:r.perTeam,humans:r.humans,team:r.team,mapAuto:auto};
+  saveCfg();showOnline();
+}
+function onlPlay(){
+  const room=normRoom(Object.assign({},CFG.onl||{}));
+  // a camada de rede pode assumir o botão: return false cancela a partida local
+  if(typeof ONLINE.onStartRequest==='function'){let r;try{r=ONLINE.onStartRequest(room);}catch(e){reportErr(e);}if(r===false)return;}
+  audioInit();goFull();
+  if(CFG.mode!=='online')CFG.offMode=CFG.mode;
+  CFG.mode='online';CFG.onl=Object.assign({},CFG.onl||{},{team:room.team});saveCfg();
+  startWithLoading(room.team);
+}
+function showOnline(res){
+  showEl('onl');musStart('menu');setProf();
   if(res)toast(res.split('\n').slice(0,2).join('\n'),5);
-  if(!res&&PROF.tut)setTimeout(()=>{if(state==='menu'&&$('pop').style.display==='none')checkDaily();},400);
+  campRestore();
+  if(CFG.mode==='online')CFG.mode=CFG.offMode&&CFG.offMode!=='online'?CFG.offMode:'camp';
+  if(CFG.onl){delete CFG.onl.limit;delete CFG.onl.seed;if(CFG.onl.mapAuto===undefined)CFG.onl.mapAuto=true;}
+  const R_=normRoom(CFG.onl||{}),M=ONL_MAPS[R_.map];onlTeams(R_.teams,R_.map);
+  const cfg=$('onlCfg');cfg.innerHTML='';
+  const sec=(t,extra)=>{const d=document.createElement('div');d.className='osec';d.innerHTML=`<h4>${t}${extra?`<em>${extra}</em>`:''}</h4>`;cfg.appendChild(d);return d;};
+  const chip=(box,txt,on,fn,off)=>{const b=document.createElement('button');b.className='chip'+(on?' on':'')+(off?' off':'');b.textContent=txt;b.onclick=fn;box.appendChild(b);return b;};
+  // 1) formato
+  {const d=sec('Formato',`${R_.teams} equipes × ${R_.perTeam}`),c=document.createElement('div');c.className='chips';d.appendChild(c);
+   for(const [n,t,pp] of ONL_PRE)chip(c,n,R_.teams===t&&R_.perTeam===pp,()=>onlSet({teams:t,perTeam:pp}));
+   const st=document.createElement('div');st.className='osteps';st.style.marginTop='3px';
+   const step=(lbl,val,k,min,max)=>{const e=document.createElement('div');e.className='ostep';e.innerHTML=`<button>−</button><span><b>${val}</b><small>${lbl}</small></span><button>+</button>`;const bs=e.querySelectorAll('button');bs[0].onclick=()=>onlSet({[k]:Math.max(min,val-1)});bs[1].onclick=()=>onlSet({[k]:Math.min(max,val+1)});st.appendChild(e);};
+   step('equipes',R_.teams,'teams',2,4);step('por equipe',R_.perTeam,'perTeam',1,Math.floor(ONL_LIM.total/R_.teams));step(R_.mode==='coop'?'humanos (time)':'humanos',R_.humans,'humans',1,R_.mode==='coop'?R_.perTeam:R_.total);
+   d.appendChild(st);}
+  // 2) mapa (★ = recomendado para esse número de jogadores)
+  {const d=sec('Mapa',R_.total+' jogadores'),g=document.createElement('div');g.className='omaps';d.appendChild(g);const rec=onlRecMap(R_.total);
+   for(const [k,m] of Object.entries(ONL_MAPS)){const b=document.createElement('button');b.className='omap'+(R_.map===k?' on':'');b.innerHTML=`${k===rec?'<i class="star">★ ideal</i>':''}<b>${m.ic} ${m.name}</b><small>${m.txt}</small>`;b.onclick=()=>onlSet({map:k});g.appendChild(b);}}
+  // 3) regra + versus/co-op
+  {const d=sec('Regra'),c=document.createElement('div');c.className='chips';d.appendChild(c);
+   for(const k of Object.keys(ONL_RULES)){const ok=M.rules.includes(k);chip(c,ONL_RULES[k].ic+' '+ONL_RULES[k].name,R_.rule===k,()=>ok?onlSet({rule:k}):toast('🔒 Domínio não existe neste mapa',2),!ok);}
+   chip(c,'⚔️ Versus',R_.mode==='vs',()=>onlSet({mode:'vs'}));chip(c,'🤝 Co-op',R_.mode==='coop',()=>onlSet({mode:'coop',humans:Math.min(R_.humans,R_.perTeam)}));}
+  // equipe + resumo
+  const tm=$('onlTeams');tm.innerHTML='';
+  for(let t=1;t<=R_.teams;t++){const T_=TEAMS_ONL[t],b=document.createElement('button');b.className='tsel'+(R_.team===t?' on':'');
+    b.style.background=`linear-gradient(150deg,${T_.color} 0%,${T_.color}bb 55%,#1b120c 150%)`;
+    b.innerHTML=`<b>${T_.name}</b><small>${R_.perTeam} jog.</small><canvas class="pvc" width="64" height="128" data-t="${t}" data-sf="1"></canvas>`;
+    b.onclick=()=>onlSet({team:t});tm.appendChild(b);}
+  const free=R_.humans-1;
+  $('onlSum').textContent=`${R_.teams} equipes × ${R_.perTeam} = ${R_.total} jogadores · ${R_.humans} humano${R_.humans>1?'s':''} + ${R_.bots} bots · ${R_.mode==='coop'?'co-op contra bots':'versus'}`+
+    (free>0?` · ${free} vaga${free>1?'s':''} reservada${free>1?'s':''} para amigos (bots até entrarem)`:'')+` · ${R_.rule==='tdm'?R_.limit+' abates':'300 pontos'} ou ${Math.round(R_.time/60)} min`;
+  $('onlGo').textContent='▶ JOGAR';$('onlGo').onclick=onlPlay;
+}
+function showHub(res){
+  showEl('hub');musStart('menu');setProf();
+  if(res)toast(res.split('\n').slice(0,2).join('\n'),5);
+  if(!res&&PROF.tut)setTimeout(()=>{if(state==='menu'&&SCREEN==='hub'&&$('pop').style.display==='none')checkDaily();},400);
+  campRestore();lockButtons();
+  const fs=Math.min(PROF.fase|0,PHASES.length);
+  $('hOnlS').textContent='até 20 jogadores · 3 mapas';
+  $('hOffS').textContent=`fases ${fs}/${PHASES.length} · modos · treino`;
+  $('hShopS').textContent=`${PROF.coins} 🪙 · roupas e melhorias`;
+  const o=OUTFITS[outfitNow()];$('hTeamS').textContent=(o?o.name:'Do grupo')+' · nomes · mira';
+}
+function showOffline(res){
+  if(CFG.mode==='online')CFG.mode=CFG.offMode&&CFG.offMode!=='online'?CFG.offMode:'camp';
+  showEl('menu');musStart('menu');
+  setProf();
+  if(res)toast(res.split('\n').slice(0,2).join('\n'),5);
   campRestore();
   // o que ainda não foi liberado volta para o padrão
   if(!UNL('m:'+CFG.mode)||!MODES.some(m=>m[0]===CFG.mode))CFG.mode='camp';if(!UNL('map:'+CFG.map))CFG.map='classico';if(!UNL('d:'+CFG.dif))CFG.dif='normal';if(!UNL('cls:'+CFG.cls))CFG.cls='assalto';
   lockButtons();
   const camp=CFG.mode==='camp',sel=Math.max(0,Math.min(PROF.fase|0,PHASES.length-1,CFG.campSel==null?99:CFG.campSel)),PH=PHASES[sel];
-  const gm=camp?(PH.m||'treino'):CFG.mode,sf=gm==='sf',onl=gm==='online'&&!camp,CR=onl?normRoom(CFG.onl||{}):null;if(onl)onlTeams(CR.teams,CR.map);
-  const TT=onl?TEAMS_ONL:sf?TEAMS_SF:TEAMS_M,nt=onl?CR.teams:sf?4:3;
+  const gm=camp?(PH.m||'treino'):CFG.mode,sf=gm==='sf';
+  const TT=sf?TEAMS_SF:TEAMS_M,nt=sf?4:3;
   const md=$('modes');md.innerHTML='';
-  for(const [k,ic,name,sub] of MODES){const b=document.createElement('button'),ok=UNL('m:'+k);
+  for(const [k,ic,name,sub] of MODES.filter(m=>m[0]!=='online')){const b=document.createElement('button'),ok=UNL('m:'+k);
     b.className='tile'+(CFG.mode===k?' on':'')+(ok?'':' lk');
     b.innerHTML=ok?`<span class="ic">${ic}</span><b>${name}</b><small>${k==='camp'?`${PROF.fase|0}/${PHASES.length}`:sub}</small>`:`<span class="ic">🔒</span><b>${name}</b><small>Fase ${unlockAt('m:'+k)}</small>`;
     b.onclick=()=>{if(!ok)return lockMsg('m:'+k);CFG.mode=k;saveCfg();showMenu('');};md.appendChild(b);}
@@ -5126,48 +5267,30 @@ function showMenu(res){
     const c=document.createElement('button');c.className='tile on camp';c.innerHTML=phaseCard(sel);c.onclick=()=>{};sb.appendChild(c);
     sb.appendChild(mk('▶',()=>{CFG.campSel=sel+1;saveCfg();showMenu('');},sel>=Math.min(PROF.fase|0,PHASES.length-1)));
   }
-  else if(onl){
-    const setO=(k,v)=>{const base=Object.assign({},CFG.onl||{});if(k==='rule'||k==='map')delete base.limit;CFG.onl=normRoom(Object.assign(base,{[k]:v}));CFG.onl.seed=0;saveCfg();showMenu('');};
-    const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:max(3px,.8vh);width:100%';
-    const row=()=>{const r=document.createElement('div');r.className='row sm';r.style.cssText='display:flex;gap:6px;flex-wrap:wrap';wrap.appendChild(r);return r;};
-    const tile=(r,ic,t1,t2,on,fn)=>{const b=document.createElement('button');b.className='tile'+(on?' on':'');b.style.minWidth='0';b.innerHTML=`<span class="ic">${ic}</span><span><b>${t1}</b>${t2?`<small>${t2}</small>`:''}</span>`;b.onclick=fn;r.appendChild(b);return b;};
-    const r1=row();
-    for(const [k,m] of Object.entries(ONL_MAPS))tile(r1,m.ic,m.name,m.txt,CR.map===k,()=>setO('map',k));
-    const r2=row();
-    for(const k of ONL_MAPS[CR.map].rules)tile(r2,ONL_RULES[k].ic,ONL_RULES[k].name,ONL_RULES[k].txt,CR.rule===k,()=>setO('rule',k));
-    tile(r2,'⚔️','Versus','equipe contra equipe',CR.mode==='vs',()=>setO('mode','vs'));
-    tile(r2,'🤝','Co-op','humanos juntos contra bots',CR.mode==='coop',()=>setO('mode','coop'));
-    const r3=row();
-    const step=(lbl,val,fnm,fnp)=>{tile(r3,'◀','','',false,fnm).classList.add('nav');tile(r3,'',`${val}`,lbl,true,()=>{});tile(r3,'▶','','',false,fnp).classList.add('nav');};
-    step('equipes',CR.teams,()=>setO('teams',CR.teams-1),()=>setO('teams',CR.teams+1));
-    step('por equipe',CR.perTeam,()=>setO('perTeam',CR.perTeam-1),()=>setO('perTeam',CR.perTeam+1));
-    step('humanos',CR.humans,()=>setO('humans',CR.humans-1),()=>setO('humans',CR.humans+1));
-    const sm=document.createElement('div');sm.style.cssText='font-size:clamp(10px,3vh,13px);color:#ffd166;text-align:center';
-    sm.textContent=`${CR.teams} equipes × ${CR.perTeam} = ${CR.total} jogadores · ${CR.humans} humano${CR.humans>1?'s':''} + ${CR.bots} bots · ${CR.mode==='coop'?'co-op contra bots':'versus'}`;wrap.appendChild(sm);
-    sb.style.flexDirection='column';sb.appendChild(wrap);
-  }
   else if(sf){for(const [k,c] of Object.entries(CLASSES)){const b=document.createElement('button'),ok=UNL('cls:'+k);b.className='tile'+(CFG.cls===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?CLS_IC[k]||'🔫':'🔒'}</span><span><b>${c.name}</b><small>${ok?c.txt:'Fase '+unlockAt('cls:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('cls:'+k);CFG.cls=k;saveCfg();showMenu('');};sb.appendChild(b);}}
   else if(gm!=='treino'){for(const [k,m] of Object.entries(MAPS)){const b=document.createElement('button'),ok=UNL('map:'+k);b.className='tile'+(CFG.map===k?' on':'')+(ok?'':' lk');b.innerHTML=`<span class="ic">${ok?m.ic:'🔒'}</span><span><b>${m.name}</b><small>${ok?m.txt:'Fase '+unlockAt('map:'+k)}</small></span>`;b.onclick=()=>{if(!ok)return lockMsg('map:'+k);CFG.map=k;saveCfg();showMenu('');};sb.appendChild(b);}}
   const box=$('teams');box.innerHTML='';
   for(let t=1;t<=nt;t++){
     const T_=TT[t],b=document.createElement('button');b.className='team';
     b.style.background=`linear-gradient(135deg,${T_.color} 0%,${T_.color}cc 45%,#1b120c 140%)`;
-    const where=onl?`${CR.perTeam} jogadores · ${CR.humans} humano${CR.humans>1?'s':''} no total`:camp?`Fase ${sel+1} · ${PH.n}`:sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
-    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">${camp?'▶ JOGAR FASE':'▶ JOGAR'}</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf||onl?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
+    const where=camp?`Fase ${sel+1} · ${PH.n}`:sf?`${SF_FLAG[t]||''} ${T_.country}`:gm==='treino'?'Treinar com este uniforme':`Começa no ${T_.base}`;
+    b.innerHTML=`<div><b>${T_.name}</b><small>${where}</small></div><i>⚡ ${T_.ab}: ${T_.abTxt}</i><span class="go">${camp?'▶ JOGAR FASE':'▶ JOGAR'}</span><canvas class="pvc" width="64" height="128" data-t="${t}"${sf?' data-sf="1"':''}></canvas><span class="lv">Nv ${curLevel()}</span>`;
     b.onclick=()=>{audioInit();goFull();CFG.lastTeam=t;saveCfg();if(camp)playPhase(sel,t);else startWithLoading(t);};
     box.appendChild(b);
   }
 }
 function lockButtons(){
-  for(const [id,key] of [['bShop','shop'],['bTeam','team'],['bMis','mis']]){const el=$(id);if(el)el.classList.toggle('lk',!UNL(key));}
+  for(const [id,key] of [['bShop','shop'],['bMis','mis']]){const el=$(id);if(el)el.classList.toggle('lk',!UNL(key));}
   const q=$('tQuick');if(q){const i=curPhase(),P=PHASES[i];q.innerHTML=(PROF.fase|0)>=PHASES.length?`🏆 FASES ZERADAS<small>jogue de novo a fase que quiser</small>`:`▶ CONTINUAR<small>Fase ${i+1} · ${P.n}</small>`;}
   const e=$('tEnter');if(e)e.innerHTML='ENTRAR<small>fases e modo livre</small>';
   const od=$('oDif');if(od){for(const o of od.options){const ok=UNL('d:'+o.value);o.disabled=!ok;o.textContent=(o.dataset.n||(o.dataset.n=o.textContent))+(ok?'':` 🔒 Fase ${unlockAt('d:'+o.value)}`);}od.value=CFG.dif;}
 }
 function bindOpts(){
-  $('tEnter').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';showMenu('');if(!PROF.tut)setTimeout(offerTutorial,350);};
-  $('tQuick').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';const i=curPhase();if(PHASES[i].tut&&!(PROF.fase|0)){startTutorial();CAMP={i:0,bak:null};}else playPhase(i,CFG.lastTeam||1);};
-  $('bTeam').onclick=()=>UNL('team')?openPop('team'):lockMsg('team');$('bShop').onclick=()=>UNL('shop')?openPop('shop'):lockMsg('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>UNL('mis')?openPop('mis'):lockMsg('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
+  $('tEnter').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';SCREEN='hub';showMenu('');if(!PROF.tut)setTimeout(offerTutorial,350);};
+  $('tQuick').onclick=()=>{audioInit();goFull();$('title').style.display='none';state='menu';SCREEN='offline';const i=curPhase();if(PHASES[i].tut&&!(PROF.fase|0)){startTutorial();CAMP={i:0,bak:null};}else playPhase(i,CFG.lastTeam||1);};
+  $('bTeam').onclick=()=>openPop('cust');$('hOnl').onclick=()=>goScreen('online');$('hOff').onclick=()=>goScreen('offline');$('bBackO').onclick=()=>goScreen('hub');$('bBackN').onclick=()=>goScreen('hub');$('bOptO').onclick=()=>openPop('opt');$('bHelpO').onclick=()=>openPop('help');
+  {const v=$('pVis'),og=document.querySelector('#pOpt .og[data-tab="vis"]');if(og){v.appendChild(og);og.style.display='grid';}}
+  $('bShop').onclick=()=>UNL('shop')?openPop('shop'):lockMsg('shop');$('bCar').onclick=()=>openPop('car');$('bMis').onclick=()=>UNL('mis')?openPop('mis'):lockMsg('mis');$('bOpt').onclick=()=>openPop('opt');$('bHelp').onclick=()=>openPop('help');$('popX').onclick=()=>{$('pop').style.display='none';};
   $('pop').onclick=e=>{if(e.target===$('pop'))$('pop').style.display='none';};$('bOptP').onclick=()=>openPop('opt');
   const a=$('oAuto'),s=$('oSens'),sv=$('oSensV'),q=$('oQ'),so=$('oSom'),td=$('oTod');
   td.value=CFG.tod||'auto';td.onchange=()=>{CFG.tod=td.value;saveCfg();};
@@ -5224,7 +5347,7 @@ function frame(now){
     }
     else if(state==='replay')replayFrame(dt);
     else if(state==='title')drawCover(dt);
-    else if(state==='menu'&&$('menu').style.display!=='none')drawMenuChars(dt);
+    else if(state==='menu'&&($('menu').style.display!=='none'||$('onl').style.display!=='none'))drawMenuChars(dt);
     else if(state==='edit')drawEditor();
     if(SND.c){musUpdate(dt);musTick();}
   }catch(e){reportErr(e);}
