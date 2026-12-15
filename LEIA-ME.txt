@@ -1,5 +1,13 @@
-GUERRA NO MORRO — versão 9.1 (definitiva) — como gerar o APK
+GUERRA NO MORRO — versão 9.2 (definitiva) — como gerar o APK
 ======================================================
+
+NOVIDADES DA VERSÃO 9.2
+- Corrigido: do telhado, olhar pelo vão da escada mostrava o prédio "transparente"; agora aparece o interior (lajes, paredes).
+- Treino: alvo longe não some mais na neblina (gente é menos enevoada, névoa menor no treino e seta com a distância no tutorial).
+- Bots patrulham andares de cima (defensores e "roam"), vão buscar itens lá e perseguem em qualquer andar.
+- Bandeiras do Caça-Bandeira também podem estar nos andares de cima (só em lugares alcançáveis).
+- Escadas mais variadas: menos prédios perdem andar.
+- Corrigido: nascer dentro de barraca/caixa de som (Feira/Baile), ficar preso embaixo de carro, e outros detalhes.
 
 NOVIDADES DA VERSÃO 9.1
 - Prédios de vários andares agora têm PISOS de verdade em cada andar (laje com vão de escada), com móveis e itens em cada andar.
